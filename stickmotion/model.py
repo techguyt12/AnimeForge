@@ -55,10 +55,10 @@ class Scene:
         canvas = data.get("canvas", {})
         if not isinstance(canvas, dict):
             raise ValueError("canvas must be a JSON object.")
-        width = int(canvas.get("width", 960))
-        height = int(canvas.get("height", 540))
-        fps = int(data.get("fps", 24))
-        duration = float(data.get("duration", 5.0))
+        width = _read_number(canvas, "width", 960, int, "canvas")
+        height = _read_number(canvas, "height", 540, int, "canvas")
+        fps = _read_number(data, "fps", 24, int, "scene")
+        duration = _read_number(data, "duration", 5.0, float, "scene")
         if width < 160 or height < 120:
             raise ValueError("Canvas must be at least 160x120 pixels.")
         if width > 4096 or height > 4096:
@@ -71,17 +71,7 @@ class Scene:
         raw_actors = data.get("actors", [])
         if not isinstance(raw_actors, list):
             raise ValueError("actors must be a JSON array.")
-        actors = tuple(
-            Actor(
-                id=str(item["id"]),
-                name=str(item.get("name", item["id"])),
-                x=float(item.get("x", 150)),
-                scale=float(item.get("scale", 1.0)),
-                color=str(item.get("color", "#20242b")),
-                line_width=float(item.get("line_width", 5.0)),
-            )
-            for item in raw_actors
-        )
+        actors = tuple(_actor_from_dict(item, index) for index, item in enumerate(raw_actors))
         if not actors:
             raise ValueError("A scene must contain at least one actor.")
         if len({a.id for a in actors}) != len(actors):
@@ -156,6 +146,33 @@ class Scene:
         if not isinstance(data, dict):
             raise ValueError("Scene JSON must contain an object at its top level.")
         return cls.from_dict(data)
+
+
+def _read_number(source: dict, key: str, default: float, cast, where: str):
+    """Read a numeric field, reporting the field name instead of a bare Python error."""
+    raw = source.get(key, default)
+    if isinstance(raw, bool):
+        raise ValueError(f"{where} '{key}' must be a number, not true/false.")
+    try:
+        return cast(raw)
+    except (TypeError, ValueError):
+        raise ValueError(f"{where} '{key}' must be a number, got {raw!r}.") from None
+
+
+def _actor_from_dict(item: object, index: int) -> "Actor":
+    if not isinstance(item, dict):
+        raise ValueError(f"actors[{index}] must be a JSON object.")
+    if "id" not in item:
+        raise ValueError(f"actors[{index}] is missing its 'id'.")
+    actor_id = str(item["id"])
+    return Actor(
+        id=actor_id,
+        name=str(item.get("name", actor_id)),
+        x=_read_number(item, "x", 150, float, f"actor '{actor_id}'"),
+        scale=_read_number(item, "scale", 1.0, float, f"actor '{actor_id}'"),
+        color=str(item.get("color", "#20242b")),
+        line_width=_read_number(item, "line_width", 5.0, float, f"actor '{actor_id}'"),
+    )
 
 
 def _valid_color(value: str) -> bool:

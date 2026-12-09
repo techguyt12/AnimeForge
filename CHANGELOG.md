@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — Scene validation and lint cleanup
+
+- Scene files with a wrong type now report the exact field, for example `scene 'fps' must be a number, got 'fast'` or `actors[0] is missing its 'id'`, instead of bare Python messages such as `'id'`.
+- Boolean values are rejected where a number is expected (JSON `true` was previously accepted as `1`).
+- Removed three unused imports from the test suite.
+- Added `tests/test_scene_validation.py` covering these messages.
+
 ## Unreleased — Graphics and rendering quality
 
 - Fixed a joint artifact in the stick figure: the rounded ends of the two thigh strokes stacked into a pointed "V" at the hips. A solid hip segment now joins the leg roots, so the pelvis reads as one shape.
