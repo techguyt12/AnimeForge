@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.2 — Export and project guardrails (in development)
+
+- MP4 export now renders its PNG sequence into a fresh temporary directory, preventing leftover frames from earlier exports from extending a shorter video.
+- Frame and layer creation respect the same limits used by project validation.
+- Project imports are rejected by file size before the editor reads the file; document-wide frame-layer, stroke and point budgets are validated.
+- Project download validates the document and size before creating a file, avoiding knowingly saving a project that cannot be reopened.
+- Added a regression test for exporting a long animation followed by a shorter one.
+- Complexity limits are provisional guardrails pending real 4 GB / 8 GB / 16 GB device measurements; this release does not certify minimum hardware support.
+
+
+
 ## 0.9.1 — Project recovery reliability
 
 - Added a stable optional `project_id`; legacy v1 project files receive one during import without changing the project schema version.

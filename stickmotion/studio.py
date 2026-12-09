@@ -7,6 +7,21 @@ from pathlib import Path
 import webbrowser
 
 
+class _StudioHTTPServer(ThreadingHTTPServer):
+    allow_reuse_address = True
+
+
+class _StudioHTTPHandler(SimpleHTTPRequestHandler):
+    """Serve packaged Studio UI files with no-store caching for clean local reloads."""
+
+    def end_headers(self) -> None:
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
+    def log_message(self, format: str, *args: object) -> None:
+        return
+
+
 def studio_directory() -> Path:
     """Return the packaged studio UI directory."""
     return Path(__file__).resolve().parent / "studio_ui"
@@ -18,9 +33,9 @@ def run_studio(host: str = "127.0.0.1", port: int = 8765, open_browser: bool = T
     if not index.is_file():
         raise FileNotFoundError(f"Drawing Studio UI was not found: {index}")
 
-    handler = partial(SimpleHTTPRequestHandler, directory=str(directory))
+    handler = partial(_StudioHTTPHandler, directory=str(directory))
     try:
-        server = ThreadingHTTPServer((host, port), handler)
+        server = _StudioHTTPServer((host, port), handler)
     except OSError as exc:
         raise RuntimeError(f"Could not start AnimeForge Studio at http://{host}:{port}: {exc}") from exc
 

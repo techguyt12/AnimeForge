@@ -2,6 +2,9 @@ import json
 import math
 import tempfile
 import unittest
+import sys
+from types import SimpleNamespace
+from unittest.mock import patch
 from pathlib import Path
 
 from stickmotion.animator import pose_at
@@ -9,7 +12,7 @@ from stickmotion.director import scene_from_description
 from stickmotion.model import Scene
 from stickmotion.pose import sample_action
 from stickmotion.svg import render_frame
-from stickmotion.render import render_sequence
+from stickmotion.render import export_mp4, render_sequence
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -147,6 +150,46 @@ class AnimationTests(unittest.TestCase):
             html = preview.read_text(encoding="utf-8")
             self.assertIn("scrubber", html)
             self.assertIn("ArrowRight", html)
+
+    def test_mp4_export_does_not_reuse_stale_pngs_after_shorter_render(self):
+        scene_data = {
+            "title": "Export regression",
+            "canvas": {"width": 320, "height": 240},
+            "fps": 4,
+            "duration": 1.0,
+            "actors": [{"id": "hero"}],
+            "actions": {},
+        }
+        long_scene = Scene.from_dict(scene_data)
+        short_scene = Scene.from_dict({**scene_data, "duration": 0.5})
+        observed_frame_counts = []
+
+        def fake_svg_to_png(url, write_to, output_width, output_height):
+            Path(write_to).write_bytes(b"png")
+
+        def fake_ffmpeg(command, check):
+            self.assertTrue(check)
+            input_pattern = Path(command[command.index("-i") + 1])
+            observed_frame_counts.append(len(list(input_pattern.parent.glob("frame_*.png"))))
+
+        fake_cairosvg = SimpleNamespace(svg2png=fake_svg_to_png)
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp)
+            render_sequence(long_scene, output)
+            # Recreate files left behind by the old implementation.
+            legacy_png_dir = output / "png"
+            legacy_png_dir.mkdir()
+            for index in range(4):
+                (legacy_png_dir / f"frame_{index:05d}.png").write_bytes(b"stale")
+
+            with patch.dict(sys.modules, {"cairosvg": fake_cairosvg}):
+                with patch("stickmotion.render.shutil.which", return_value="ffmpeg"):
+                    with patch("stickmotion.render.subprocess.run", side_effect=fake_ffmpeg):
+                        export_mp4(long_scene, output, output / "long.mp4")
+                        render_sequence(short_scene, output)
+                        export_mp4(short_scene, output, output / "short.mp4")
+
+        self.assertEqual(observed_frame_counts, [4, 2])
 
 
 if __name__ == "__main__":
