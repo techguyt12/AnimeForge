@@ -18,6 +18,13 @@ Manual editing is the foundation. AI is an optional director operating on the sa
 - Clean vector layers are rasterised to a bounded 24 MiB LRU cache for preview, onion skin and thumbnails; editable vector strokes remain authoritative.
 - Still-image references are optional project assets rendered behind artwork in the editing stage only; exporters intentionally omit them. Compressed image data is stored once in a shared asset map for undo history so history entries contain only reference metadata.
 
+## Procedural scene engine
+
+- `stickmotion/model.py` validates scene structure and action parameters before evaluation; known motion values must be finite and within bounded ranges.
+- Walk and run actions preserve the existing smoothstep travel curve by default and may select `linear`, `ease_in`, `ease_out` or `ease_in_out` with `params.travel_easing`.
+- Walk and run actions accept `params.gait_phase` as a cycle fraction. This varies or synchronizes actor gait without changing travel distance or action duration.
+- `pose_at` and `sample_action` remain deterministic and reject non-finite time or motion inputs instead of producing invalid SVG coordinates.
+
 ## Planned shared core boundaries
 
 1. **Document model** — stable IDs for projects, scenes, layers, frames, drawings, cels, assets and audio clips.

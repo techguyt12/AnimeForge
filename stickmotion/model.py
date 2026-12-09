@@ -8,6 +8,8 @@ import math
 from pathlib import Path
 from typing import Any
 
+from .pose import validate_action_params
+
 
 SUPPORTED_ACTIONS = {
     "idle", "walk", "run", "wave", "jump", "look", "sit", "stand",
@@ -71,17 +73,21 @@ class Scene:
         raw_actors = data.get("actors", [])
         if not isinstance(raw_actors, list):
             raise ValueError("actors must be a JSON array.")
-        actors = tuple(
-            Actor(
+        parsed_actors: list[Actor] = []
+        for index, item in enumerate(raw_actors):
+            if not isinstance(item, dict):
+                raise ValueError(f"Actor at index {index} must be a JSON object.")
+            if "id" not in item:
+                raise ValueError(f"Actor at index {index} is missing an id.")
+            parsed_actors.append(Actor(
                 id=str(item["id"]),
                 name=str(item.get("name", item["id"])),
                 x=float(item.get("x", 150)),
                 scale=float(item.get("scale", 1.0)),
                 color=str(item.get("color", "#20242b")),
                 line_width=float(item.get("line_width", 5.0)),
-            )
-            for item in raw_actors
-        )
+            ))
+        actors = tuple(parsed_actors)
         if not actors:
             raise ValueError("A scene must contain at least one actor.")
         if len({a.id for a in actors}) != len(actors):
@@ -112,6 +118,8 @@ class Scene:
             for row in rows:
                 if not isinstance(row, dict):
                     raise ValueError(f"Actions for '{actor_id}' must contain objects.")
+                if "name" not in row:
+                    raise ValueError(f"An action for '{actor_id}' is missing a name.")
                 name = str(row["name"]).lower().strip()
                 start = float(row.get("start", 0))
                 duration_value = float(row.get("duration", 1))
@@ -124,7 +132,7 @@ class Scene:
                 params = row.get("params", {})
                 if not isinstance(params, dict):
                     raise ValueError(f"Action '{name}' params must be a JSON object.")
-                parsed.append(Action(name, start, duration_value, dict(params)))
+                parsed.append(Action(name, start, duration_value, validate_action_params(name, params)))
             parsed.sort(key=lambda item: item.start)
             for previous, current in zip(parsed, parsed[1:]):
                 if current.start < previous.end - 1e-9:

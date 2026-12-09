@@ -29,7 +29,7 @@ The AI ambition is not to return only a finished video: it should produce an edi
 - Cache invalidation on drawing edits, transforms, layer merge/delete and project replacement.
 - Live render-time indicator and a console diagnostics snapshot at `window.__ANIMEFORGE_PERF__.snapshot()` (includes layer and thumbnail cache metrics).
 - `OffscreenCanvas` layer buffers where supported, with an HTML canvas fallback.
-- Previous StickMotion procedural animation engine, SVG renderer, CLI and optional MP4 generation.
+- Deterministic StickMotion procedural animation engine, SVG renderer, CLI and optional MP4 generation. Walk and run actions expose travel easing and gait-phase controls.
 
 ## Not implemented yet
 

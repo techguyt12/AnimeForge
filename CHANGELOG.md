@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — Server hardening, CI and browser coverage
+## Unreleased — Engine motion controls, server hardening, CI and browser coverage
 
 - Added Content-Security-Policy, `X-Content-Type-Options`, `Referrer-Policy` and `Cache-Control: no-store` response headers.
 - The local Studio server warns when bound to a non-loopback host because the editor has no login.
@@ -10,6 +10,9 @@
 - Added browser smoke tests for drawing, frames, reference import, PNG/project export, WebM export and timeline layout at multiple screen sizes.
 - Improved WebM export cleanup, final-frame capture, error handling and empty-file detection.
 - Real-device touch and stylus behaviour still needs separate testing.
+
+- Walk and run actions support configurable travel easing and gait phase while preserving smoothstep movement by default.
+- Scene loading and pose evaluation validate finite, bounded motion inputs and reject invalid render times with clear errors.
 
 ## 0.9.2 — Export and project guardrails (in development)
 

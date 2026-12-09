@@ -9,13 +9,13 @@
   ],
   "actions": {
     "hero": [
-      {"name": "walk", "start": 0.0, "duration": 1.8, "params": {"distance": 230, "cycle_seconds": 0.72}},
+      {"name": "walk", "start": 0.0, "duration": 1.8, "params": {"distance": 230, "cycle_seconds": 0.72, "travel_easing": "ease_in_out", "gait_phase": 0.125}},
       {"name": "look", "start": 1.8, "duration": 1.0, "params": {}},
       {"name": "wave", "start": 2.8, "duration": 1.3, "params": {"wave_rate": 2.8}},
       {"name": "crouch", "start": 4.1, "duration": 0.8, "params": {}},
       {"name": "jump", "start": 4.9, "duration": 1.0, "params": {"height": 112}},
       {"name": "celebrate", "start": 5.9, "duration": 1.2, "params": {}},
-      {"name": "run", "start": 7.1, "duration": 1.1, "params": {"distance": 185, "cycle_seconds": 0.40}}
+      {"name": "run", "start": 7.1, "duration": 1.1, "params": {"distance": 185, "cycle_seconds": 0.40, "travel_easing": "linear", "gait_phase": 0.25}}
     ]
   }
 }
