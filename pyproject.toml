@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "animeforge-stickmotion"
+version = "0.9.1"
+description = "A lightweight 2D animation studio with vector drawing, timeline editing and still-image reference guides."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "AnimeForge contributors" }]
+dependencies = []
+
+[project.optional-dependencies]
+video = ["CairoSVG>=2.7"]
+
+[project.scripts]
+stickmotion = "stickmotion.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["stickmotion*"]
+
+[tool.setuptools.package-data]
+stickmotion = ["studio_ui/*.html"]

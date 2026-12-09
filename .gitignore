@@ -1,0 +1,34 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+
+# Local credentials and private data
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+*.pem
+*.key
+*.p12
+*.pfx
+*.log
+
+# Generated and local application data
+projects/
+exports/
+renders/
+output/
+user_data/
+userdata/
+*.egg-info/
+.tox/
+node_modules/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

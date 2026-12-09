@@ -1,0 +1,1743 @@
+{
+  "schema": "animeforge.drawing-project",
+  "schema_version": 1,
+  "name": "First Doodle \u2014 Wave",
+  "canvas": {
+    "width": 960,
+    "height": 540,
+    "background": "#ffffff"
+  },
+  "fps": 12,
+  "frames": [
+    {
+      "duration": 1,
+      "layers": [
+        {
+          "id": "rough",
+          "name": "Construction",
+          "visible": true,
+          "opacity": 0.3,
+          "strokes": [
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 92
+                },
+                {
+                  "x": 480,
+                  "y": 455
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ink",
+          "name": "Ink",
+          "visible": true,
+          "opacity": 1,
+          "strokes": [
+            {
+              "tool": "ellipse",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 450,
+                  "y": 92
+                },
+                {
+                  "x": 510,
+                  "y": 152
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 152
+                },
+                {
+                  "x": 480,
+                  "y": 285
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 190
+                },
+                {
+                  "x": 405,
+                  "y": 235
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 405,
+                  "y": 235
+                },
+                {
+                  "x": 365,
+                  "y": 210
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 270
+                },
+                {
+                  "x": 549,
+                  "y": 259
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 549,
+                  "y": 259
+                },
+                {
+                  "x": 610,
+                  "y": 249
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 285
+                },
+                {
+                  "x": 425,
+                  "y": 390
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 425,
+                  "y": 390
+                },
+                {
+                  "x": 390,
+                  "y": 455
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 285
+                },
+                {
+                  "x": 535,
+                  "y": 390
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 535,
+                  "y": 390
+                },
+                {
+                  "x": 575,
+                  "y": 455
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 365,
+                  "y": 210
+                },
+                {
+                  "x": 352,
+                  "y": 197
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 365,
+                  "y": 210
+                },
+                {
+                  "x": 381,
+                  "y": 198
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "duration": 1,
+      "layers": [
+        {
+          "id": "rough",
+          "name": "Construction",
+          "visible": true,
+          "opacity": 0.3,
+          "strokes": [
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 92
+                },
+                {
+                  "x": 480,
+                  "y": 455
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ink",
+          "name": "Ink",
+          "visible": true,
+          "opacity": 1,
+          "strokes": [
+            {
+              "tool": "ellipse",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 450,
+                  "y": 92
+                },
+                {
+                  "x": 510,
+                  "y": 152
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 152
+                },
+                {
+                  "x": 480,
+                  "y": 285
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 190
+                },
+                {
+                  "x": 405,
+                  "y": 235
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 405,
+                  "y": 235
+                },
+                {
+                  "x": 365,
+                  "y": 210
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 270
+                },
+                {
+                  "x": 538,
+                  "y": 231
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 538,
+                  "y": 231
+                },
+                {
+                  "x": 594,
+                  "y": 204
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 285
+                },
+                {
+                  "x": 425,
+                  "y": 390
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 425,
+                  "y": 390
+                },
+                {
+                  "x": 390,
+                  "y": 455
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 285
+                },
+                {
+                  "x": 535,
+                  "y": 390
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 535,
+                  "y": 390
+                },
+                {
+                  "x": 575,
+                  "y": 455
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 365,
+                  "y": 210
+                },
+                {
+                  "x": 352,
+                  "y": 197
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 365,
+                  "y": 210
+                },
+                {
+                  "x": 381,
+                  "y": 198
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "duration": 1,
+      "layers": [
+        {
+          "id": "rough",
+          "name": "Construction",
+          "visible": true,
+          "opacity": 0.3,
+          "strokes": [
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 92
+                },
+                {
+                  "x": 480,
+                  "y": 455
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ink",
+          "name": "Ink",
+          "visible": true,
+          "opacity": 1,
+          "strokes": [
+            {
+              "tool": "ellipse",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 450,
+                  "y": 92
+                },
+                {
+                  "x": 510,
+                  "y": 152
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 152
+                },
+                {
+                  "x": 480,
+                  "y": 285
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 190
+                },
+                {
+                  "x": 405,
+                  "y": 235
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 405,
+                  "y": 235
+                },
+                {
+                  "x": 365,
+                  "y": 210
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 270
+                },
+                {
+                  "x": 491,
+                  "y": 200
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 491,
+                  "y": 200
+                },
+                {
+                  "x": 484,
+                  "y": 138
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 285
+                },
+                {
+                  "x": 425,
+                  "y": 390
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 425,
+                  "y": 390
+                },
+                {
+                  "x": 390,
+                  "y": 455
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 285
+                },
+                {
+                  "x": 535,
+                  "y": 390
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 535,
+                  "y": 390
+                },
+                {
+                  "x": 575,
+                  "y": 455
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 365,
+                  "y": 210
+                },
+                {
+                  "x": 352,
+                  "y": 197
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 365,
+                  "y": 210
+                },
+                {
+                  "x": 381,
+                  "y": 198
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "duration": 1,
+      "layers": [
+        {
+          "id": "rough",
+          "name": "Construction",
+          "visible": true,
+          "opacity": 0.3,
+          "strokes": [
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 92
+                },
+                {
+                  "x": 480,
+                  "y": 455
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ink",
+          "name": "Ink",
+          "visible": true,
+          "opacity": 1,
+          "strokes": [
+            {
+              "tool": "ellipse",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 450,
+                  "y": 92
+                },
+                {
+                  "x": 510,
+                  "y": 152
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 152
+                },
+                {
+                  "x": 480,
+                  "y": 285
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 190
+                },
+                {
+                  "x": 405,
+                  "y": 235
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 405,
+                  "y": 235
+                },
+                {
+                  "x": 365,
+                  "y": 210
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 270
+                },
+                {
+                  "x": 472,
+                  "y": 200
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 472,
+                  "y": 200
+                },
+                {
+                  "x": 486,
+                  "y": 139
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 285
+                },
+                {
+                  "x": 425,
+                  "y": 390
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 425,
+                  "y": 390
+                },
+                {
+                  "x": 390,
+                  "y": 455
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 285
+                },
+                {
+                  "x": 535,
+                  "y": 390
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 535,
+                  "y": 390
+                },
+                {
+                  "x": 575,
+                  "y": 455
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 365,
+                  "y": 210
+                },
+                {
+                  "x": 352,
+                  "y": 197
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 365,
+                  "y": 210
+                },
+                {
+                  "x": 381,
+                  "y": 198
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "duration": 1,
+      "layers": [
+        {
+          "id": "rough",
+          "name": "Construction",
+          "visible": true,
+          "opacity": 0.3,
+          "strokes": [
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 92
+                },
+                {
+                  "x": 480,
+                  "y": 455
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ink",
+          "name": "Ink",
+          "visible": true,
+          "opacity": 1,
+          "strokes": [
+            {
+              "tool": "ellipse",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 450,
+                  "y": 92
+                },
+                {
+                  "x": 510,
+                  "y": 152
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 152
+                },
+                {
+                  "x": 480,
+                  "y": 285
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 190
+                },
+                {
+                  "x": 405,
+                  "y": 235
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 405,
+                  "y": 235
+                },
+                {
+                  "x": 365,
+                  "y": 210
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 270
+                },
+                {
+                  "x": 511,
+                  "y": 207
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 511,
+                  "y": 207
+                },
+                {
+                  "x": 519,
+                  "y": 145
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 285
+                },
+                {
+                  "x": 425,
+                  "y": 390
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 425,
+                  "y": 390
+                },
+                {
+                  "x": 390,
+                  "y": 455
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 285
+                },
+                {
+                  "x": 535,
+                  "y": 390
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 535,
+                  "y": 390
+                },
+                {
+                  "x": 575,
+                  "y": 455
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 365,
+                  "y": 210
+                },
+                {
+                  "x": 352,
+                  "y": 197
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 365,
+                  "y": 210
+                },
+                {
+                  "x": 381,
+                  "y": 198
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "duration": 1,
+      "layers": [
+        {
+          "id": "rough",
+          "name": "Construction",
+          "visible": true,
+          "opacity": 0.3,
+          "strokes": [
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 92
+                },
+                {
+                  "x": 480,
+                  "y": 455
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ink",
+          "name": "Ink",
+          "visible": true,
+          "opacity": 1,
+          "strokes": [
+            {
+              "tool": "ellipse",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 450,
+                  "y": 92
+                },
+                {
+                  "x": 510,
+                  "y": 152
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 152
+                },
+                {
+                  "x": 480,
+                  "y": 285
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 190
+                },
+                {
+                  "x": 405,
+                  "y": 235
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 405,
+                  "y": 235
+                },
+                {
+                  "x": 365,
+                  "y": 210
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 270
+                },
+                {
+                  "x": 546,
+                  "y": 248
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 546,
+                  "y": 248
+                },
+                {
+                  "x": 607,
+                  "y": 245
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 285
+                },
+                {
+                  "x": 425,
+                  "y": 390
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 425,
+                  "y": 390
+                },
+                {
+                  "x": 390,
+                  "y": 455
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 285
+                },
+                {
+                  "x": 535,
+                  "y": 390
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 535,
+                  "y": 390
+                },
+                {
+                  "x": 575,
+                  "y": 455
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 365,
+                  "y": 210
+                },
+                {
+                  "x": 352,
+                  "y": 197
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 365,
+                  "y": 210
+                },
+                {
+                  "x": 381,
+                  "y": 198
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "duration": 1,
+      "layers": [
+        {
+          "id": "rough",
+          "name": "Construction",
+          "visible": true,
+          "opacity": 0.3,
+          "strokes": [
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 92
+                },
+                {
+                  "x": 480,
+                  "y": 455
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ink",
+          "name": "Ink",
+          "visible": true,
+          "opacity": 1,
+          "strokes": [
+            {
+              "tool": "ellipse",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 450,
+                  "y": 92
+                },
+                {
+                  "x": 510,
+                  "y": 152
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 152
+                },
+                {
+                  "x": 480,
+                  "y": 285
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 190
+                },
+                {
+                  "x": 405,
+                  "y": 235
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 405,
+                  "y": 235
+                },
+                {
+                  "x": 365,
+                  "y": 210
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 270
+                },
+                {
+                  "x": 549,
+                  "y": 259
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 549,
+                  "y": 259
+                },
+                {
+                  "x": 608,
+                  "y": 240
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 285
+                },
+                {
+                  "x": 425,
+                  "y": 390
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 425,
+                  "y": 390
+                },
+                {
+                  "x": 390,
+                  "y": 455
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 285
+                },
+                {
+                  "x": 535,
+                  "y": 390
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 535,
+                  "y": 390
+                },
+                {
+                  "x": 575,
+                  "y": 455
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 365,
+                  "y": 210
+                },
+                {
+                  "x": 352,
+                  "y": 197
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 365,
+                  "y": 210
+                },
+                {
+                  "x": 381,
+                  "y": 198
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "duration": 1,
+      "layers": [
+        {
+          "id": "rough",
+          "name": "Construction",
+          "visible": true,
+          "opacity": 0.3,
+          "strokes": [
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 92
+                },
+                {
+                  "x": 480,
+                  "y": 455
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ink",
+          "name": "Ink",
+          "visible": true,
+          "opacity": 1,
+          "strokes": [
+            {
+              "tool": "ellipse",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 450,
+                  "y": 92
+                },
+                {
+                  "x": 510,
+                  "y": 152
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 152
+                },
+                {
+                  "x": 480,
+                  "y": 285
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 190
+                },
+                {
+                  "x": 405,
+                  "y": 235
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 405,
+                  "y": 235
+                },
+                {
+                  "x": 365,
+                  "y": 210
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 270
+                },
+                {
+                  "x": 549,
+                  "y": 259
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 549,
+                  "y": 259
+                },
+                {
+                  "x": 610,
+                  "y": 249
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 285
+                },
+                {
+                  "x": 425,
+                  "y": 390
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 425,
+                  "y": 390
+                },
+                {
+                  "x": 390,
+                  "y": 455
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 480,
+                  "y": 285
+                },
+                {
+                  "x": 535,
+                  "y": 390
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 535,
+                  "y": 390
+                },
+                {
+                  "x": 575,
+                  "y": 455
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 365,
+                  "y": 210
+                },
+                {
+                  "x": 352,
+                  "y": 197
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#24313d",
+              "size": 6,
+              "points": [
+                {
+                  "x": 365,
+                  "y": 210
+                },
+                {
+                  "x": 381,
+                  "y": 198
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "created_at": "2026-12-09T00:00:00Z",
+  "updated_at": "2026-12-09T00:00:00Z"
+}

@@ -1,0 +1,54 @@
+{
+  "title": "Directed stick scene",
+  "canvas": {
+    "width": 960,
+    "height": 540
+  },
+  "fps": 12,
+  "duration": 5.65,
+  "background": "#f7f8fa",
+  "actors": [
+    {
+      "id": "hero",
+      "name": "Hero",
+      "x": 145,
+      "scale": 1.0,
+      "color": "#20242b",
+      "line_width": 5
+    }
+  ],
+  "actions": {
+    "hero": [
+      {
+        "name": "walk",
+        "start": 0.0,
+        "duration": 2.0,
+        "params": {
+          "distance": 230,
+          "cycle_seconds": 0.8
+        }
+      },
+      {
+        "name": "look",
+        "start": 2.0,
+        "duration": 1.1,
+        "params": {}
+      },
+      {
+        "name": "wave",
+        "start": 3.1,
+        "duration": 1.4,
+        "params": {}
+      },
+      {
+        "name": "jump",
+        "start": 4.5,
+        "duration": 0.9,
+        "params": {
+          "height": 105
+        }
+      }
+    ]
+  },
+  "source_description": "A stick figure walks in, looks around, waves hello, then jumps."
+}

@@ -1,0 +1,101 @@
+{
+  "schema": "animeforge.drawing-project",
+  "schema_version": 1,
+  "name": "Brush and Gradient Lab",
+  "canvas": {
+    "width": 960,
+    "height": 540,
+    "background": "#f1f4f8"
+  },
+  "fps": 12,
+  "groups": [],
+  "frames": [
+    {
+      "duration": 12,
+      "layers": [
+        {
+          "id": "layer-art",
+          "name": "Brush experiments",
+          "visible": true,
+          "locked": false,
+          "opacity": 1,
+          "blendMode": "source-over",
+          "groupId": null,
+          "strokes": [
+            {
+              "tool": "rectangle",
+              "color": "#253247",
+              "size": 5,
+              "filled": true,
+              "fillColor": "#72d9c1",
+              "fillType": "gradient",
+              "fillEndColor": "#2e77a8",
+              "gradientDirection": "diagonal",
+              "points": [
+                { "x": 70, "y": 65, "pressure": 0.5 },
+                { "x": 370, "y": 235, "pressure": 0.5 }
+              ]
+            },
+            {
+              "tool": "ellipse",
+              "color": "#253247",
+              "size": 5,
+              "filled": true,
+              "fillColor": "#ffd27c",
+              "fillType": "solid",
+              "points": [
+                { "x": 455, "y": 65, "pressure": 0.5 },
+                { "x": 730, "y": 235, "pressure": 0.5 }
+              ]
+            },
+            {
+              "tool": "pencil",
+              "brushStyle": "pencil",
+              "stabilizer": 0.2,
+              "color": "#273449",
+              "size": 9,
+              "points": [
+                { "x": 90, "y": 355, "pressure": 0.35 },
+                { "x": 130, "y": 315, "pressure": 0.55 },
+                { "x": 175, "y": 355, "pressure": 0.75 },
+                { "x": 220, "y": 315, "pressure": 0.5 },
+                { "x": 270, "y": 355, "pressure": 0.8 },
+                { "x": 320, "y": 315, "pressure": 0.5 }
+              ]
+            },
+            {
+              "tool": "pencil",
+              "brushStyle": "ink",
+              "stabilizer": 0.35,
+              "color": "#ba4755",
+              "size": 7,
+              "points": [
+                { "x": 430, "y": 355, "pressure": 0.4 },
+                { "x": 475, "y": 310, "pressure": 0.75 },
+                { "x": 520, "y": 355, "pressure": 0.45 },
+                { "x": 565, "y": 310, "pressure": 0.85 },
+                { "x": 610, "y": 355, "pressure": 0.5 }
+              ]
+            },
+            {
+              "tool": "pencil",
+              "brushStyle": "marker",
+              "stabilizer": 0.1,
+              "color": "#7b5bc7",
+              "size": 16,
+              "points": [
+                { "x": 680, "y": 355, "pressure": 0.5 },
+                { "x": 720, "y": 315, "pressure": 0.5 },
+                { "x": 760, "y": 355, "pressure": 0.5 },
+                { "x": 800, "y": 315, "pressure": 0.5 },
+                { "x": 850, "y": 355, "pressure": 0.5 }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z"
+}

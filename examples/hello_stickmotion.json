@@ -1,0 +1,21 @@
+{
+  "title": "AnimeForge — First Movement Study",
+  "canvas": {"width": 960, "height": 540},
+  "fps": 24,
+  "duration": 8.45,
+  "background": "#f7f8fa",
+  "actors": [
+    {"id": "hero", "name": "Hero", "x": 115, "scale": 1.0, "color": "#20242b", "line_width": 5.2}
+  ],
+  "actions": {
+    "hero": [
+      {"name": "walk", "start": 0.0, "duration": 1.8, "params": {"distance": 230, "cycle_seconds": 0.72}},
+      {"name": "look", "start": 1.8, "duration": 1.0, "params": {}},
+      {"name": "wave", "start": 2.8, "duration": 1.3, "params": {"wave_rate": 2.8}},
+      {"name": "crouch", "start": 4.1, "duration": 0.8, "params": {}},
+      {"name": "jump", "start": 4.9, "duration": 1.0, "params": {"height": 112}},
+      {"name": "celebrate", "start": 5.9, "duration": 1.2, "params": {}},
+      {"name": "run", "start": 7.1, "duration": 1.1, "params": {"distance": 185, "cycle_seconds": 0.40}}
+    ]
+  }
+}

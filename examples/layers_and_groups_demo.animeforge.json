@@ -1,0 +1,294 @@
+{
+  "schema": "animeforge.drawing-project",
+  "schema_version": 1,
+  "name": "AnimeForge Layer Studio Demo",
+  "canvas": {
+    "width": 960,
+    "height": 540,
+    "background": "#f7f9fc"
+  },
+  "fps": 12,
+  "groups": [
+    {
+      "id": "group-scene",
+      "name": "Scene",
+      "visible": true,
+      "collapsed": false
+    },
+    {
+      "id": "group-hero",
+      "name": "Hero",
+      "visible": true,
+      "collapsed": false
+    }
+  ],
+  "frames": [
+    {
+      "duration": 12,
+      "layers": [
+        {
+          "id": "layer-bg",
+          "name": "Background shapes",
+          "visible": true,
+          "locked": false,
+          "opacity": 1,
+          "blendMode": "source-over",
+          "groupId": "group-scene",
+          "strokes": [
+            {
+              "tool": "rectangle",
+              "color": "#dce8ef",
+              "size": 3,
+              "points": [
+                {
+                  "x": 0,
+                  "y": 410,
+                  "pressure": 0.5
+                },
+                {
+                  "x": 960,
+                  "y": 540,
+                  "pressure": 0.5
+                }
+              ],
+              "filled": true,
+              "fillColor": "#dce8ef"
+            },
+            {
+              "tool": "ellipse",
+              "color": "#f4c76b",
+              "size": 2,
+              "points": [
+                {
+                  "x": 730,
+                  "y": 55,
+                  "pressure": 0.5
+                },
+                {
+                  "x": 850,
+                  "y": 175,
+                  "pressure": 0.5
+                }
+              ],
+              "filled": true,
+              "fillColor": "#f4c76b"
+            }
+          ]
+        },
+        {
+          "id": "layer-color",
+          "name": "Hero colour",
+          "visible": true,
+          "locked": false,
+          "opacity": 1,
+          "blendMode": "source-over",
+          "groupId": "group-hero",
+          "strokes": [
+            {
+              "tool": "ellipse",
+              "color": "#f0c9a8",
+              "size": 3,
+              "points": [
+                {
+                  "x": 410,
+                  "y": 105,
+                  "pressure": 0.5
+                },
+                {
+                  "x": 550,
+                  "y": 245,
+                  "pressure": 0.5
+                }
+              ],
+              "filled": true,
+              "fillColor": "#f0c9a8"
+            },
+            {
+              "tool": "rectangle",
+              "color": "#4a8d86",
+              "size": 3,
+              "points": [
+                {
+                  "x": 400,
+                  "y": 230,
+                  "pressure": 0.5
+                },
+                {
+                  "x": 560,
+                  "y": 420,
+                  "pressure": 0.5
+                }
+              ],
+              "filled": true,
+              "fillColor": "#4a8d86"
+            }
+          ]
+        },
+        {
+          "id": "layer-ink",
+          "name": "Hero ink",
+          "visible": true,
+          "locked": false,
+          "opacity": 1,
+          "blendMode": "source-over",
+          "groupId": "group-hero",
+          "strokes": [
+            {
+              "tool": "ellipse",
+              "color": "#283341",
+              "size": 6,
+              "points": [
+                {
+                  "x": 410,
+                  "y": 105,
+                  "pressure": 0.5
+                },
+                {
+                  "x": 550,
+                  "y": 245,
+                  "pressure": 0.5
+                }
+              ]
+            },
+            {
+              "tool": "pencil",
+              "color": "#283341",
+              "size": 7,
+              "points": [
+                {
+                  "x": 435,
+                  "y": 170,
+                  "pressure": 0.5
+                },
+                {
+                  "x": 455,
+                  "y": 175,
+                  "pressure": 0.5
+                },
+                {
+                  "x": 475,
+                  "y": 171,
+                  "pressure": 0.5
+                }
+              ]
+            },
+            {
+              "tool": "pencil",
+              "color": "#283341",
+              "size": 7,
+              "points": [
+                {
+                  "x": 505,
+                  "y": 170,
+                  "pressure": 0.5
+                },
+                {
+                  "x": 523,
+                  "y": 175,
+                  "pressure": 0.5
+                },
+                {
+                  "x": 535,
+                  "y": 171,
+                  "pressure": 0.5
+                }
+              ]
+            },
+            {
+              "tool": "pencil",
+              "color": "#283341",
+              "size": 5,
+              "points": [
+                {
+                  "x": 470,
+                  "y": 205,
+                  "pressure": 0.5
+                },
+                {
+                  "x": 490,
+                  "y": 215,
+                  "pressure": 0.5
+                },
+                {
+                  "x": 510,
+                  "y": 205,
+                  "pressure": 0.5
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#283341",
+              "size": 12,
+              "points": [
+                {
+                  "x": 420,
+                  "y": 270,
+                  "pressure": 0.5
+                },
+                {
+                  "x": 335,
+                  "y": 340,
+                  "pressure": 0.5
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#283341",
+              "size": 12,
+              "points": [
+                {
+                  "x": 540,
+                  "y": 270,
+                  "pressure": 0.5
+                },
+                {
+                  "x": 625,
+                  "y": 330,
+                  "pressure": 0.5
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#283341",
+              "size": 14,
+              "points": [
+                {
+                  "x": 438,
+                  "y": 415,
+                  "pressure": 0.5
+                },
+                {
+                  "x": 415,
+                  "y": 490,
+                  "pressure": 0.5
+                }
+              ]
+            },
+            {
+              "tool": "line",
+              "color": "#283341",
+              "size": 14,
+              "points": [
+                {
+                  "x": 525,
+                  "y": 415,
+                  "pressure": 0.5
+                },
+                {
+                  "x": 555,
+                  "y": 490,
+                  "pressure": 0.5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "created_at": "2026-12-09T00:00:00Z",
+  "updated_at": "2026-12-09T00:00:00Z"
+}
