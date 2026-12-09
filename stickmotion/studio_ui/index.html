@@ -498,7 +498,42 @@
   $("saveProjectBtn").onclick=saveProject;$("openProjectBtn").onclick=()=>$("openProjectInput").click();
   $("openProjectInput").onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=normalizeProject(JSON.parse(await file.text()));validateProject(data);clearLayerBitmapCache();clearReferenceImageCache();referenceAssetStore.clear();registerReferenceAssets(data);project=data;currentFrame=0;selectedLayerId=project.frames[0].layers[0].id;selectedReferenceId=null;setSelection([]);$("projectName").value=project.name||"Opened project";$("canvasBackground").value=project.canvas.background||"#ffffff";undoStack=[];redoStack=[];dirty=false;$("saveStatus").textContent="Project opened";$("saveStatus").classList.remove("unsaved");$("fpsSelect").value=String(project.fps||12);persistLocalDraft();renderAll();toast("Project opened");}catch(err){toast("Could not open project: "+err.message);}e.target.value="";};
   $("newProjectBtn").onclick=async()=>{if(dirty&&!await confirmDialog("Start a new project?","Your current changes have not been downloaded. Save the project first if you want to keep them.","Start new"))return;stopPlayback();clearLayerBitmapCache();clearReferenceImageCache();referenceAssetStore.clear();project=newProject();currentFrame=0;selectedLayerId="layer-1";selectedReferenceId=null;setSelection([]);undoStack=[];redoStack=[];dirty=false;try{localStorage.removeItem(RECOVERY_KEY);localStorage.removeItem(RECOVERY_STATUS_KEY);}catch(_){}autosaveWarningShown=false;$("projectName").value=project.name;$("canvasBackground").value=project.canvas.background;$("saveStatus").textContent="New local project";$("saveStatus").classList.remove("unsaved");$("fpsSelect").value="12";renderAll();toast("New project created");};
-  async function exportWebM(){if(!window.MediaRecorder||!stage.captureStream){toast("WebM export is not supported by this browser. Try a current Chrome or Edge.");return;}if(playing)stopPlayback();const btn=$("exportVideoBtn");btn.disabled=true;btn.textContent="Rendering…";const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;const ctx=canvas.getContext("2d");const stream=canvas.captureStream(project.fps);let mime="video/webm;codecs=vp9";if(!MediaRecorder.isTypeSupported(mime))mime="video/webm";let recorder;try{recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:5000000});}catch(e){stream.getTracks().forEach(t=>t.stop());btn.disabled=false;btn.textContent="Export WebM";toast("This browser cannot start video recording.");return;}const chunks=[];recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};recorder.onstop=()=>{const blob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});downloadBlob(blob,fileSafeName(project.name)+".webm");stream.getTracks().forEach(t=>t.stop());btn.disabled=false;btn.textContent="Export WebM";toast("Video export finished");};recorder.start(200);const frameMs=1000/project.fps;for(let i=0;i<project.frames.length;i++){for(let hold=0;hold<(project.frames[i].duration||1);hold++){drawFrameInto(ctx,i,1,true);await new Promise(r=>setTimeout(r,frameMs));}}recorder.stop();}
+  async function exportWebM(){
+    if(!window.MediaRecorder||!stage.captureStream){toast("WebM export is not supported by this browser. Try a current Chrome or Edge.");return;}
+    if(playing)stopPlayback();
+    const btn=$("exportVideoBtn");btn.disabled=true;btn.textContent="Rendering…";
+    const resetButton=()=>{btn.disabled=false;btn.textContent="Export WebM";};
+    const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+    const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;const ctx=canvas.getContext("2d");
+    const stream=canvas.captureStream(project.fps);const track=stream.getVideoTracks()[0];
+    const requestFrame=()=>{if(track&&typeof track.requestFrame==="function")track.requestFrame();};
+    let mime="video/webm;codecs=vp9";if(!MediaRecorder.isTypeSupported(mime))mime="video/webm";
+    let recorder;
+    try{recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:5000000});}
+    catch(e){stream.getTracks().forEach(t=>t.stop());resetButton();toast("This browser cannot start video recording.");return;}
+    const chunks=[];let failed=false;
+    const stopped=new Promise(resolve=>{recorder.onstop=resolve;});
+    recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+    recorder.onerror=()=>{failed=true;};
+    try{
+      recorder.start(200);
+      const frameMs=1000/project.fps;
+      for(let i=0;i<project.frames.length;i++){
+        for(let hold=0;hold<(project.frames[i].duration||1);hold++){drawFrameInto(ctx,i,1,true);requestFrame();await sleep(frameMs);}
+      }
+      // Keep the final frame on screen long enough for the recorder to capture it.
+      requestFrame();await sleep(Math.max(frameMs,100)*2);
+      if(recorder.state!=="inactive")recorder.stop();
+      await stopped;
+    }catch(e){
+      failed=true;try{if(recorder.state!=="inactive")recorder.stop();}catch(_){}
+    }finally{
+      stream.getTracks().forEach(t=>t.stop());resetButton();
+    }
+    const blob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});
+    if(failed||!blob.size){toast("Video export did not produce a usable file. Try again in a current Chrome or Edge.");return;}
+    downloadBlob(blob,fileSafeName(project.name)+".webm");toast("Video export finished");
+  }
   $("exportVideoBtn").onclick=exportWebM;
   $("exportFrameBtn").onclick=()=>{const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;const ctx=canvas.getContext("2d");drawFrameInto(ctx,currentFrame,1,true);canvas.toBlob(blob=>{if(blob){downloadBlob(blob,`${fileSafeName(project.name)}-frame-${currentFrame+1}.png`);toast("PNG frame exported");}else toast("PNG export failed");},"image/png");};
   document.addEventListener("keydown",e=>{const tag=document.activeElement?.tagName;if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();e.shiftKey?redo():undo();return;}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y"){e.preventDefault();redo();return;}if(e.code==="Space"){e.preventDefault();playing?stopPlayback():startPlayback();return;}if(e.altKey&&e.key==="ArrowLeft"){e.preventDefault();moveFrame(currentFrame,currentFrame-1);return;}if(e.altKey&&e.key==="ArrowRight"){e.preventDefault();moveFrame(currentFrame,currentFrame+1);return;}if(e.key==="ArrowLeft"){selectFrame(currentFrame-1);return;}if(e.key==="ArrowRight"){selectFrame(currentFrame+1);return;}if(e.key.toLowerCase()==="b")setTool("pencil");if(e.key.toLowerCase()==="e")setTool("eraser");if(e.key.toLowerCase()==="v")setTool("select");if(e.key.toLowerCase()==="l")setTool("lasso");if(e.key.toLowerCase()==="r")setTool("reference");if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="c"){e.preventDefault();copySelectedStrokes();return;}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="v"){e.preventDefault();pasteStrokes();return;}if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();deleteSelectedStroke();}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="d"){e.preventDefault();duplicateSelectedStroke();}});

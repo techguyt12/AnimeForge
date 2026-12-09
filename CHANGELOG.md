@@ -9,7 +9,8 @@
 - Fixed a layout bug: at common laptop sizes (e.g. 1280×720) the canvas overflowed its row and covered the timeline buttons and left toolbar. The workspace row is now constrained so the stage scrolls instead of overlapping.
 - The canvas now auto-fits the window on load and when resizing (until you move the zoom control yourself).
 - Added optional real-browser smoke tests (Playwright, skipped when not installed): draw, add frame, import reference, export PNG, save project, no console/CSP errors, and a canvas-never-covers-timeline check at four screen sizes. CI runs them in a separate job.
-- Verified in headless Chromium that the security policy does not block drawing, reference import or PNG/project export. WebM export and real-device (touch/stylus) behaviour are still untested.
+- Fixed WebM export: it could download an empty 0-byte file and still report success, could leave the button stuck on "Rendering…" after an error, and could drop the final frame. It now requests each frame explicitly, keeps the last frame long enough to record, always restores the button, and shows a clear message instead of saving an empty file. A new browser test checks the output is a real WebM file.
+- Verified in headless Chromium that the security policy does not block drawing, reference import or PNG/project export. Real-device (touch/stylus) behaviour is still untested.
 
 ## 0.9.1 — Project recovery reliability
 

@@ -93,6 +93,25 @@ class BrowserSmokeTests(unittest.TestCase):
         self.assertEqual(self.problems, [], "console errors or CSP violations")
         page.close()
 
+    def test_webm_export_produces_a_real_video_file(self):
+        page = self._open()
+        box = page.locator("#stageCanvas").bounding_box()
+        page.mouse.move(box["x"] + 40, box["y"] + 40)
+        page.mouse.down()
+        for i in range(8):
+            page.mouse.move(box["x"] + 40 + i * 20, box["y"] + 40 + i * 10)
+        page.mouse.up()
+        page.click("#addFrameBtn")
+        with page.expect_download(timeout=20000) as video:
+            page.click("#exportVideoBtn")
+        path = Path(video.value.path())
+        self.assertTrue(video.value.suggested_filename.endswith(".webm"))
+        data = path.read_bytes()
+        self.assertGreater(len(data), 500, "WebM export was empty")
+        self.assertEqual(data[:4], b"\x1a\x45\xdf\xa3", "not a WebM/Matroska file")
+        self.assertFalse(page.is_disabled("#exportVideoBtn"), "export button stayed disabled")
+        page.close()
+
     def test_timeline_is_never_covered_by_the_canvas(self):
         for width, height in ((1280, 720), (1366, 768), (800, 600), (390, 844)):
             page = self._open(width, height)
