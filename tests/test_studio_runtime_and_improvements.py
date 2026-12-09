@@ -226,6 +226,12 @@ const context = {
   Error,
   Uint8ClampedArray,
   performance: { now: () => 100 },
+  getComputedStyle: (el) => ({
+    paddingLeft: el.style.paddingLeft || "0px",
+    paddingRight: el.style.paddingRight || "0px",
+    paddingTop: el.style.paddingTop || "0px",
+    paddingBottom: el.style.paddingBottom || "0px",
+  }),
   setTimeout: () => 1,
   clearTimeout() {},
   requestAnimationFrame: () => 1,

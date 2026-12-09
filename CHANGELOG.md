@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — Server hardening, CI and browser coverage
+
+- Added Content-Security-Policy, `X-Content-Type-Options`, `Referrer-Policy` and `Cache-Control: no-store` response headers.
+- The local Studio server warns when bound to a non-loopback host because the editor has no login.
+- Added regression tests for response headers, path-traversal attempts, loopback detection and external resources.
+- Added GitHub Actions tests for Python 3.10, 3.12 and 3.13, plus JavaScript syntax validation and a separate Playwright/Chromium browser job.
+- Constrained the workspace grid so the drawing canvas cannot cover the timeline controls; the canvas now fits on load and responds to workspace resizing until the user changes zoom manually.
+- Added browser smoke tests for drawing, frames, reference import, PNG/project export, WebM export and timeline layout at multiple screen sizes.
+- Improved WebM export cleanup, final-frame capture, error handling and empty-file detection.
+- Real-device touch and stylus behaviour still needs separate testing.
+
 ## 0.9.2 — Export and project guardrails (in development)
 
 - MP4 export now renders its PNG sequence into a fresh temporary directory, preventing leftover frames from earlier exports from extending a shorter video.

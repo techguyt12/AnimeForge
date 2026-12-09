@@ -38,7 +38,7 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
 .top-actions{display:flex;align-items:center;gap:6px}
 .top-actions button{font-size:12px;padding:6px 11px}
 .ai-chip{border:1px solid rgba(244,183,104,.28);background:rgba(244,183,104,.09);color:#f6c884;border-radius:99px;padding:5px 10px;font-size:11px;font-weight:600;white-space:nowrap}
-.workspace{display:grid;grid-template-columns:54px minmax(320px,1fr) 268px;min-height:0}
+.workspace{display:grid;grid-template-columns:54px minmax(320px,1fr) 268px;grid-template-rows:minmax(0,1fr);min-height:0;overflow:hidden}
 .toolbar{background:var(--panel);border-right:1px solid var(--line);padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:5px}
 .tool{width:40px;height:40px;padding:0;border-radius:10px;border:1px solid transparent;background:transparent;color:#98a6b9;position:relative}
 .tool svg.ico{width:18px;height:18px}
@@ -814,7 +814,18 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
   function moveLayer(layerId,direction){const index=project.frames[currentFrame].layers.findIndex(x=>x.id===layerId),target=index+direction;if(index<0||target<0||target>=project.frames[currentFrame].layers.length)return;snapshot();for(const frame of project.frames){const from=frame.layers.findIndex(x=>x.id===layerId);if(from<0)continue;const [item]=frame.layers.splice(from,1);frame.layers.splice(from+direction,0,item);}markDirty(true);renderAll();}
   function mergeLayerDown(){const layers=project.frames[currentFrame].layers,index=layers.findIndex(x=>x.id===selectedLayerId);if(index<=0){toast("Choose a layer above another layer");return;}const top=layers[index],bottom=layers[index-1];const allFramesSafe=project.frames.every(frame=>{const at=frame.layers[index],below=frame.layers[index-1];return at&&below&&(at.blendMode||"source-over")==="source-over"&&(below.blendMode||"source-over")==="source-over"&&(at.opacity??1)===1&&(below.opacity??1)===1&&at.visible===below.visible&&at.groupId===below.groupId&&![...at.strokes,...below.strokes].some(st=>st.tool==="eraser");});if(!allFramesSafe){toast("Merge requires normal, 100% opacity layers without eraser strokes");return;}snapshot();for(const frame of project.frames){const at=frame.layers[index],below=frame.layers[index-1];invalidateLayerBitmap(below);invalidateLayerBitmap(at);below.strokes=below.strokes.concat(at.strokes);frame.layers.splice(index,1);}selectedLayerId=bottom.id;setSelection([]);markDirty(true);renderAll();toast("Layers merged down");}
   function updateZoom(value){zoom=Math.max(25,Math.min(400,Math.round(Number(value)||100)));$("zoomSlider").value=zoom;$("zoomLabel").textContent=zoom+"%";$("canvasWrap").style.width=`${W*zoom/100}px`;$("canvasWrap").style.aspectRatio=`${W}/${H}`;}
-  function fitStageZoom(){const area=$("stageArea");if(!area)return;const availW=Math.max(160,area.clientWidth-48),availH=Math.max(120,area.clientHeight-48);const fit=Math.floor(Math.min(availW/W,availH/H)*100);updateZoom(Math.max(25,Math.min(400,fit)));}
+  function fitStageZoom(){
+    const area=$("stageArea");
+    if(!area)return;
+    const style=getComputedStyle(area);
+    const paddingX=(parseFloat(style.paddingLeft)||0)+(parseFloat(style.paddingRight)||0);
+    const paddingY=(parseFloat(style.paddingTop)||0)+(parseFloat(style.paddingBottom)||0);
+    // Leave room for the canvas border and rounding after subtracting actual stage padding.
+    const availW=Math.max(160,area.clientWidth-paddingX-4);
+    const availH=Math.max(120,area.clientHeight-paddingY-4);
+    const fit=Math.max(25,Math.min(400,Math.floor(Math.min(availW/W,availH/H)*100)));
+    if(fit!==zoom||!$("canvasWrap").style.width)updateZoom(fit);
+  }
   function pointFromEvent(e){const r=stage.getBoundingClientRect();const penPressure=$("pressureToggle").checked&&e.pointerType==="pen"&&Number.isFinite(e.pressure)&&e.pressure>0;return{x:Math.max(0,Math.min(W,(e.clientX-r.left)/r.width*W)),y:Math.max(0,Math.min(H,(e.clientY-r.top)/r.height*H)),pressure:penPressure?Math.max(.05,Math.min(1,e.pressure)):.5};}
   function distanceToSegment(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,len=dx*dx+dy*dy;if(!len)return Math.hypot(p.x-a.x,p.y-a.y);const t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/len));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy));}
   function hitStroke(stroke,p){const pts=stroke.points||[];if(!pts.length)return false;const tolerance=Math.max(8,(stroke.size||5)*1.6);if(stroke.tool==="rectangle"||stroke.tool==="ellipse"){const b=strokeBounds(stroke);return p.x>=b.x-tolerance&&p.x<=b.x+b.w+tolerance&&p.y>=b.y-tolerance&&p.y<=b.y+b.h+tolerance;}if(pts.length===1)return Math.hypot(p.x-pts[0].x,p.y-pts[0].y)<=tolerance;if(pts.some((q,i)=>i>0&&distanceToSegment(p,pts[i-1],q)<=tolerance))return true;return false;}
@@ -968,8 +979,25 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
   function startPlayback(){if(playing||project.frames.length<2)return;playing=true;onion=false;$("onionBtn").innerHTML=ICO_ONION+"Onion: off";$("onionBtn").classList.remove("toggle-on");let last=performance.now();let accum=0;const tick=now=>{if(!playing)return;accum+=now-last;last=now;let changed=false;while(accum>=1000/project.fps*(project.frames[currentFrame].duration||1)){accum-=1000/project.fps*(project.frames[currentFrame].duration||1);if(!loopPlayback&&currentFrame===project.frames.length-1){stopPlayback();return;}currentFrame=(currentFrame+1)%project.frames.length;changed=true;}if(changed){setSelection([]);renderStage();renderMeta();Array.from($("framesStrip").children).forEach((el,i)=>el.classList.toggle("selected",i===currentFrame));}playHandle=requestAnimationFrame(tick);};$("playBtn").textContent="Ⅱ Pause";playHandle=requestAnimationFrame(tick);}
   function stopPlayback(){playing=false;cancelAnimationFrame(playHandle);$("playBtn").textContent="▶ Play";renderAll();}
   $("playBtn").onclick=()=>playing?stopPlayback():startPlayback();
-  $("zoomSlider").oninput=e=>updateZoom(e.target.value);$("zoomOutBtn").onclick=()=>updateZoom(zoom-15);$("zoomInBtn").onclick=()=>updateZoom(zoom+15);$("zoomFitBtn").onclick=fitStageZoom;
-  $("stageArea").addEventListener("wheel",e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();updateZoom(zoom+(e.deltaY<0?15:-15));}},{passive:false});
+  let autoFitZoom=true;
+  function fitZoomToWindow(){fitStageZoom();}
+  $("zoomSlider").oninput=e=>{autoFitZoom=false;updateZoom(e.target.value);};
+  $("zoomOutBtn").onclick=()=>{autoFitZoom=false;updateZoom(zoom-15);};
+  $("zoomInBtn").onclick=()=>{autoFitZoom=false;updateZoom(zoom+15);};
+  $("zoomFitBtn").onclick=()=>{autoFitZoom=true;fitZoomToWindow();};
+  const stageAreaResizeObserver = typeof ResizeObserver !== "undefined"
+    ? new ResizeObserver(()=>{if(autoFitZoom)fitZoomToWindow();})
+    : null;
+  if(stageAreaResizeObserver)stageAreaResizeObserver.observe($("stageArea"));
+  window.addEventListener("resize",()=>{if(autoFitZoom)fitZoomToWindow();});
+  requestAnimationFrame(()=>{if(autoFitZoom)fitZoomToWindow();});
+  $("stageArea").addEventListener("wheel",e=>{
+    if(e.ctrlKey||e.metaKey){
+      e.preventDefault();
+      autoFitZoom=false;
+      updateZoom(zoom+(e.deltaY<0?15:-15));
+    }
+  },{passive:false});
   function validateProject(data){
     if(!data||data.schema!==SCHEMA||data.schema_version!==VERSION)throw new Error("This is not a supported AnimeForge Drawing Studio project.");
     if(typeof data.project_id!=="string"||!data.project_id||data.project_id.length>128)throw new Error("Project identity is invalid.");
@@ -1044,7 +1072,95 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
   $("saveProjectBtn").onclick=saveProject;$("openProjectBtn").onclick=()=>$("openProjectInput").click();
   $("openProjectInput").onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>MAX_PROJECT_FILE_BYTES)throw new Error("Project file exceeds the 32 MiB import limit.");const raw=await file.text();if(raw.length>MAX_PROJECT_FILE_BYTES)throw new Error("Project text exceeds the 32 MiB import limit.");const data=normalizeProject(JSON.parse(raw));validateProject(data);clearLayerBitmapCache();clearReferenceImageCache();referenceAssetStore.clear();registerReferenceAssets(data);project=data;currentFrame=0;selectedLayerId=project.frames[0].layers[0].id;selectedReferenceId=null;setSelection([]);$("projectName").value=project.name||"Opened project";$("canvasBackground").value=project.canvas.background||"#ffffff";undoStack=[];redoStack=[];dirty=false;$("saveStatus").textContent="Project opened";$("saveStatus").classList.remove("unsaved");$("fpsSelect").value=String(project.fps||12);persistLocalDraft();renderAll();toast("Project opened");}catch(err){toast("Could not open project: "+err.message);}e.target.value="";};
   $("newProjectBtn").onclick=async()=>{if(dirty&&!await confirmDialog("Start a new project?","Unsaved edits stay in this browser. Save a project file if you want a permanent copy.","Start new"))return;stopPlayback();clearLayerBitmapCache();clearReferenceImageCache();referenceAssetStore.clear();project=newProject();currentFrame=0;selectedLayerId="layer-1";selectedReferenceId=null;setSelection([]);undoStack=[];redoStack=[];dirty=false;try{localStorage.removeItem(RECOVERY_KEY);localStorage.removeItem(RECOVERY_STATUS_KEY);}catch(_){}autosaveWarningShown=false;$("projectName").value=project.name;$("canvasBackground").value=project.canvas.background;$("saveStatus").textContent="Saved locally";$("saveStatus").classList.remove("unsaved");$("fpsSelect").value="12";renderAll();toast("New project ready");};
-  async function exportWebM(){if(!window.MediaRecorder||!stage.captureStream){toast("WebM export is not supported in this browser");return;}if(playing)stopPlayback();const btn=$("exportVideoBtn");btn.disabled=true;btn.textContent="Rendering…";const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;const ctx=canvas.getContext("2d");const stream=canvas.captureStream(project.fps);let mime="video/webm;codecs=vp9";if(!MediaRecorder.isTypeSupported(mime))mime="video/webm";let recorder;try{recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:5000000});}catch(e){stream.getTracks().forEach(t=>t.stop());btn.disabled=false;btn.textContent="Export WebM";toast("Could not start video recording");return;}const chunks=[];recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};recorder.onstop=()=>{const blob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});downloadBlob(blob,fileSafeName(project.name)+".webm");stream.getTracks().forEach(t=>t.stop());btn.disabled=false;btn.textContent="Export WebM";toast("Exported WebM");};recorder.start(200);const frameMs=1000/project.fps,exportStart=performance.now();let step=0;for(let i=0;i<project.frames.length;i++){for(let hold=0;hold<(project.frames[i].duration||1);hold++){drawFrameInto(ctx,i,1,true);step++;const waitMs=Math.max(0,exportStart+step*frameMs-performance.now());await new Promise(r=>setTimeout(r,waitMs));}}recorder.stop();}
+  async function exportWebM(){
+    if(!window.MediaRecorder||!stage.captureStream){
+      toast("WebM export is not supported in this browser");
+      return;
+    }
+    if(playing)stopPlayback();
+
+    const btn=$("exportVideoBtn");
+    const canvas=document.createElement("canvas");
+    canvas.width=W;canvas.height=H;
+    const ctx=canvas.getContext("2d");
+    if(!ctx){
+      toast("Could not prepare the video export canvas");
+      return;
+    }
+
+    let stream,recorder,mime="video/webm;codecs=vp9";
+    try{
+      stream=canvas.captureStream(project.fps);
+      if(!MediaRecorder.isTypeSupported(mime))mime="video/webm";
+      recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:5000000});
+    }catch(e){
+      if(stream)stream.getTracks().forEach(t=>t.stop());
+      toast("Could not start video recording in this browser");
+      return;
+    }
+
+    btn.disabled=true;
+    btn.textContent="Rendering…";
+    const resetButton=()=>{btn.disabled=false;btn.textContent="Export WebM";};
+    const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+    const track=stream.getVideoTracks()[0];
+    const requestFrame=()=>{
+      if(track&&typeof track.requestFrame==="function")track.requestFrame();
+    };
+
+    const chunks=[];
+    let failed=false;
+    let resolveStopped;
+    const stopped=new Promise(resolve=>{resolveStopped=resolve;});
+    recorder.ondataavailable=e=>{
+      if(e.data&&e.data.size)chunks.push(e.data);
+    };
+    recorder.onstop=()=>resolveStopped();
+    recorder.onerror=()=>{failed=true;};
+
+    try{
+      recorder.start(200);
+      const frameMs=1000/project.fps;
+      const exportStart=performance.now();
+      let step=0;
+
+      for(let i=0;i<project.frames.length;i++){
+        for(let hold=0;hold<(project.frames[i].duration||1);hold++){
+          drawFrameInto(ctx,i,1,true);
+          requestFrame();
+          step++;
+          const waitMs=Math.max(0,exportStart+step*frameMs-performance.now());
+          await sleep(waitMs);
+        }
+      }
+
+      // Give the recorder enough time to capture the final frame.
+      requestFrame();
+      await sleep(Math.max(frameMs,100)*2);
+      if(recorder.state!=="inactive")recorder.stop();
+      await stopped;
+    }catch(e){
+      failed=true;
+      try{
+        if(recorder.state!=="inactive"){
+          recorder.stop();
+          await stopped;
+        }
+      }catch(_){}
+    }finally{
+      stream.getTracks().forEach(t=>t.stop());
+      resetButton();
+    }
+
+    const blob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});
+    if(failed||!blob.size){
+      toast("Video export did not produce a usable file. Try again in a current Chrome or Edge.");
+      return;
+    }
+    downloadBlob(blob,fileSafeName(project.name)+".webm");
+    toast("Video export finished");
+  }
+
   $("exportVideoBtn").onclick=exportWebM;
   $("exportFrameBtn").onclick=()=>{const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;const ctx=canvas.getContext("2d");drawFrameInto(ctx,currentFrame,1,true);canvas.toBlob(blob=>{if(blob){downloadBlob(blob,`${fileSafeName(project.name)}-frame-${currentFrame+1}.png`);toast("Exported PNG");}else toast("PNG export failed");},"image/png");};
   function adjustBrushSize(delta){const input=$("sizeInput"),next=Math.max(1,Math.min(48,Number(input.value)+delta));input.value=String(next);$("sizeOutput").textContent=next+" px";renderBrushPreview();if(hoverPoint&&(activeTool==="pencil"||activeTool==="eraser"))renderStage();}
