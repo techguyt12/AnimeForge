@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased — Server hardening, CI and browser coverage
+## Unreleased — Graphics and rendering quality
+
+- Fixed a joint artifact in the stick figure: the rounded ends of the two thigh strokes stacked into a pointed "V" at the hips. A solid hip segment now joins the leg roots, so the pelvis reads as one shape.
+- The frame title now uses a slightly heavier system font stack (Segoe UI, then system-ui, Arial).
+- Added rendering tests: every sampled frame of the example scenes must parse as well-formed SVG, titles containing `&`, `<` or quotes must be escaped, and the hip segment must be present.
+
+## Unreleased (previous) — Server hardening, CI and browser coverage
 
 - Added Content-Security-Policy, `X-Content-Type-Options`, `Referrer-Policy` and `Cache-Control: no-store` response headers.
 - The local Studio server warns when bound to a non-loopback host because the editor has no login.

@@ -64,6 +64,11 @@ def render_actor(actor: Actor, pose: Pose, floor_y: float, background: str = "#f
         parts.append(_line(ankle, foot_toe, color, w * 1.10))
         parts.append(_circle(knee, 2.0 * s, color))
 
+    # A solid hip segment joins the two leg roots. Without it, the rounded ends of the
+    # thigh strokes stack into a pointed "V" above the pelvis.
+    hip_half = 5.5 * s
+    parts.append(_line((pelvis[0] - hip_half, pelvis[1]), (pelvis[0] + hip_half, pelvis[1]), color, w * 1.12))
+
     # Torso is intentionally simple, but a small chest joint improves readability.
     parts.append(_line(pelvis, shoulder, color, w * 1.16))
     parts.append(_line(shoulder, neck, color, w * 0.92))
@@ -127,7 +132,7 @@ def render_frame(scene: Scene, time_seconds: float) -> str:
     for actor in scene.actors:
         content.append(render_actor(actor, pose_at(scene, actor, time_seconds), floor_y, scene.background))
     content.append(
-        f'<text x="20" y="30" font-family="Arial, sans-serif" font-size="16" fill="#687180">'
+        f'<text x="20" y="30" font-family="Segoe UI, system-ui, Arial, sans-serif" font-size="16" font-weight="600" fill="#687180">'
         f'{html.escape(scene.title)}</text>'
     )
     content.append('</svg>')
