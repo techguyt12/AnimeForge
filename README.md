@@ -17,6 +17,7 @@ The AI ambition is not to return only a finished video: it should produce an edi
 - Single-stroke selection, Shift-click multi-selection and polygon lasso selection.
 - Move selected strokes, resize a selection using its lower-right transform handle, duplicate, delete, copy and paste.
 - Editable vector-stroke layers with visibility, lock, opacity and blend modes: Normal, Multiply, Screen, Overlay, Darken and Lighten.
+- Active-layer cel strip shows which frames contain drawings on that layer and jumps to a frame when a cell is selected.
 - Logical layer groups with create, rename, collapse, visibility and per-layer group assignment.
 - Layer reordering and duplication across all animation frames, preserving the shared layer order.
 - Merge down for compatible layers: normal blend, 100% opacity and no eraser strokes. Unsafe merges are blocked to avoid changing the artwork.
@@ -34,7 +35,7 @@ The AI ambition is not to return only a finished video: it should produce an edi
 
 ## Not implemented yet
 
-- Per-layer frame tracks, raster-based brushes, smudge, blur, flood-fill bucket, alpha lock, clipping masks and nested groups. (Current brushes are editable vector strokes; frame selection operates on whole frames.)
+- Full multi-layer timeline track grid, raster-based brushes, smudge, blur, flood-fill bucket, alpha lock, clipping masks and nested groups. (The current cel strip shows one selected layer at a time; frame selection operates on whole frames.)
 - Video reference import, rotoscoping and animated reference sequences. Still-image references are now supported.
 - Audio tracks, waveform editing, voice recording, sound mixing and lip-sync.
 - Character rig editor, advanced IK, motion capture and editable procedural action tracks in Drawing Studio.

@@ -14,6 +14,7 @@ This file distinguishes features that are implemented in the current source from
 - Editable canvas background colour.
 - Stroke selection, lasso, move, resize, copy, paste, duplicate and delete.
 - Layers with visibility, lock, opacity, blend modes and flat logical groups.
+- Active-layer cel strip with populated/empty indicators and direct frame navigation.
 - Add, duplicate, reorder, delete and safe merge-down layers. Layer IDs/order remain consistent across frames.
 - Frame timeline, frame exposure, onion skin, playback, undo/redo and frame reorder by desktop drag-and-drop, keyboard shortcuts or Earlier/Later controls. Shift-click selects a range and Ctrl/⌘-click toggles frames; duplicate, group-reorder, delete, clear the active layer and change holds across the selection are undoable batch edits.
 - Browser-local draft recovery with a versioned recovery envelope, project identity, saved-time display and explicit warnings when an older backup is retained; project JSON import/export, current-frame PNG export, PNG-sequence ZIP export with timing manifest, and WebM export.
@@ -25,7 +26,7 @@ This file distinguishes features that are implemented in the current source from
 
 ## Not yet implemented
 
-- Per-layer frame tracks; raster brush engine, pressure tilt/azimuth response, texture brushes, smudge, blur and flood fill.
+- Full multi-layer timeline track grid; raster brush engine, pressure tilt/azimuth response, texture brushes, smudge, blur and flood fill.
 - Clipping masks, alpha lock, nested layer groups and full raster cel workflow.
 - Video references, rotoscoping and animated reference sequences. Still-image tracing references are implemented.
 - Audio tracks, waveform tools, voice recording, sound mixing and lip-sync.
