@@ -6,7 +6,10 @@
 - `stickmotion studio` warns when started with a non-loopback `--host`, because the studio has no login.
 - Added GitHub Actions CI (Python 3.10/3.12/3.13 tests plus a JavaScript syntax check of the studio page).
 - Added server tests: headers, path-traversal rejection, loopback detection and "no external resources" guard.
-- Not yet verified in a real browser: confirm the CSP does not block drawing, reference import, PNG or WebM export before release.
+- Fixed a layout bug: at common laptop sizes (e.g. 1280×720) the canvas overflowed its row and covered the timeline buttons and left toolbar. The workspace row is now constrained so the stage scrolls instead of overlapping.
+- The canvas now auto-fits the window on load and when resizing (until you move the zoom control yourself).
+- Added optional real-browser smoke tests (Playwright, skipped when not installed): draw, add frame, import reference, export PNG, save project, no console/CSP errors, and a canvas-never-covers-timeline check at four screen sizes. CI runs them in a separate job.
+- Verified in headless Chromium that the security policy does not block drawing, reference import or PNG/project export. WebM export and real-device (touch/stylus) behaviour are still untested.
 
 ## 0.9.1 — Project recovery reliability
 
