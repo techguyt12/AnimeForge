@@ -39,20 +39,23 @@ def _write_preview(scene: Scene, output: Path, frame_count: int) -> None:
     title = html.escape(scene.title)
     page = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title} — AnimeForge preview</title>
+<title>{title} — AnimeForge Preview</title>
 <style>
-:root{{color-scheme:dark}}*{{box-sizing:border-box}}body{{margin:0;padding:22px;background:#101722;color:#edf2f7;font:15px system-ui,sans-serif}}
-main{{max-width:1100px;margin:auto}}h1{{font-size:1.2rem;margin:0 0 14px}}.stage{{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 12px 34px #0005}}
-img{{display:block;width:100%;height:auto}}.controls{{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:14px}}
-button{{border:1px solid #425064;background:#243244;color:#f8fafc;border-radius:8px;padding:9px 13px;font-weight:650;cursor:pointer}}
-button:hover{{background:#33465d}}input[type=range]{{accent-color:#7db6ff}}.scrub{{width:100%;margin-top:9px}}.scrub input{{width:100%}}.meta{{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#a9b6c7;font-size:13px;margin-top:8px}}
-small{{color:#a9b6c7}}.primary{{background:#24548c;border-color:#3973b5}}
-</style></head><body><main><h1>{title}</h1><div class="stage"><img id="frame" src="frames/frame_00000.svg" alt="AnimeForge animation frame"></div>
-<div class="controls"><button id="toggle" class="primary">Pause</button><button id="restart">Restart</button><button id="back">◀ Frame</button><button id="forward">Frame ▶</button>
+:root{{color-scheme:dark;--bg:#0b0f15;--panel:#121821;--panel2:#18202c;--line:#263244;--accent:#52e2be;--text:#eef3fa;--muted:#8b99ad}}
+*{{box-sizing:border-box}}body{{margin:0;padding:24px;background:radial-gradient(circle at 50% 25%,#1b2432 0,var(--bg) 65%);color:var(--text);font:14px Inter,system-ui,sans-serif}}
+main{{max-width:1060px;margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 22px 54px rgba(0,0,0,.55)}}
+.head{{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}}h1{{font-size:16px;margin:0;letter-spacing:-.2px}}.badge{{font-size:11px;color:var(--accent);background:rgba(82,226,190,.12);border:1px solid rgba(82,226,190,.35);padding:4px 10px;border-radius:99px;font-weight:600}}
+.stage{{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}}
+img{{display:block;width:100%;height:auto}}.controls{{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}}
+button{{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:8px;padding:7px 12px;font-weight:600;font-size:12px;cursor:pointer;transition:background .14s,border-color .14s}}
+button:hover{{background:#212c3c;border-color:#3d4f68}}.primary{{background:linear-gradient(135deg,#5fe6c4,#38c4a2);border-color:transparent;color:#06211b;font-weight:700}}
+.primary:hover{{background:linear-gradient(135deg,#7ef0d3,#4fd4b3)}}label{{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-left:auto}}input[type=range]{{accent-color:var(--accent)}}
+.scrub{{width:100%;margin-top:10px}}.scrub input{{width:100%}}.meta{{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:8px;font-variant-numeric:tabular-nums}}
+</style></head><body><main><div class="head"><h1>{title}</h1><span class="badge">{scene.fps} FPS · {scene.duration:.2f}s</span></div><div class="stage"><img id="frame" src="frames/frame_00000.svg" alt="AnimeForge animation frame"></div>
+<div class="controls"><button id="toggle" class="primary">Pause</button><button id="restart">Restart</button><button id="back">◀ Prev</button><button id="forward">Next ▶</button>
 <label>Speed <input id="speed" type="range" min="0.25" max="2" step="0.25" value="1"></label></div>
 <div class="scrub"><input id="scrubber" type="range" min="0" max="{frame_count-1}" step="1" value="0" aria-label="Animation timeline"></div>
-<div class="meta"><span id="counter">Frame 1 / {frame_count}</span><span>{scene.fps} FPS · {scene.duration:.2f} seconds</span><span>Space: play/pause · ←/→: frame step</span></div>
-<p><small>Frames are rendered one at a time as SVG. Use the timeline to inspect individual poses.</small></p>
+<div class="meta"><span id="counter">Frame 1 / {frame_count}</span><span>Space: Play/Pause · ←/→: Step frames</span></div>
 </main><script>
 const total={frame_count}, fps={scene.fps};let index=0,playing=true,timer=null,speed=1;
 const img=document.getElementById('frame'),counter=document.getElementById('counter'),toggle=document.getElementById('toggle'),scrubber=document.getElementById('scrubber');
