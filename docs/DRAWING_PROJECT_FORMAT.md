@@ -51,3 +51,16 @@ Reference images draw behind animation artwork in the editing canvas. They are n
 `project_id` is an optional stable string identifier. New documents receive one automatically; older project files without it are assigned one when imported. It does not change the v1 schema number and is used to distinguish a retained browser backup from a different project.
 
 Browser recovery is stored as a small versioned envelope containing the project and its save time. Older raw-project recovery entries remain readable. If the latest draft exceeds the 1.5 MiB browser-recovery limit, AnimeForge retains the last valid recovery entry and stores a small failure marker. The next recovery prompt identifies whether the retained backup belongs to the same project or a different, older project. This mechanism does not replace downloading `.animeforge.json` backups.
+
+
+## Import and complexity guardrails (v0.9.2)
+
+The editor checks a project file's byte size before reading it. The current provisional limits are:
+
+- 32 MiB maximum project file size
+- 2,000 frames
+- 200 layers per frame and 40,000 frame-layer entries across the project
+- 25,000 strokes and 400,000 points across the project
+- 200,000 points in any individual stroke
+
+These limits are defensive engineering guardrails, not measured performance promises. They must be reviewed against representative drawing projects and repeatable 4 GB, 8 GB and 16 GB device tests. A project that exceeds a limit is rejected before it replaces the currently open project. The same project validation runs before download so AnimeForge does not knowingly save a document that its own importer rejects.
