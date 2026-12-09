@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — Server hardening and CI
+
+- Local studio server now sends a Content-Security-Policy, `X-Content-Type-Options`, `Referrer-Policy` and `Cache-Control: no-store` (so a restarted studio never serves a stale UI).
+- `stickmotion studio` warns when started with a non-loopback `--host`, because the studio has no login.
+- Added GitHub Actions CI (Python 3.10/3.12/3.13 tests plus a JavaScript syntax check of the studio page).
+- Added server tests: headers, path-traversal rejection, loopback detection and "no external resources" guard.
+- Not yet verified in a real browser: confirm the CSP does not block drawing, reference import, PNG or WebM export before release.
+
 ## 0.9.1 — Project recovery reliability
 
 - Added a stable optional `project_id`; legacy v1 project files receive one during import without changing the project schema version.
