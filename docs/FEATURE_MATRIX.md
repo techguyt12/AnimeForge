@@ -5,6 +5,7 @@ This file distinguishes features that are implemented in the current source from
 ## Implemented in v0.9.1
 
 - Browser-based local drawing studio with a 960 × 540 canvas.
+- Built-in eight-frame bouncing-ball starter project with separate ground and character layers.
 - Vector Pencil, Ink Pen and Marker presets.
 - Optional pressure sampling from supported stylus input.
 - Freehand path stabilisation from 0–80%, applied when a stroke is completed.
@@ -14,8 +15,8 @@ This file distinguishes features that are implemented in the current source from
 - Stroke selection, lasso, move, resize, copy, paste, duplicate and delete.
 - Layers with visibility, lock, opacity, blend modes and flat logical groups.
 - Add, duplicate, reorder, delete and safe merge-down layers. Layer IDs/order remain consistent across frames.
-- Frame timeline, frame exposure, onion skin, playback, undo/redo and frame reorder by desktop drag-and-drop, keyboard shortcuts or Earlier/Later controls.
-- Browser-local draft recovery with a versioned recovery envelope, project identity, saved-time display and explicit warnings when an older backup is retained; project JSON import/export, current-frame PNG export and WebM export.
+- Frame timeline, frame exposure, onion skin, playback, undo/redo and frame reorder by desktop drag-and-drop, keyboard shortcuts or Earlier/Later controls. Shift-click selects a range and Ctrl/⌘-click toggles frames; duplicate, group-reorder, delete, clear the active layer and change holds across the selection are undoable batch edits.
+- Browser-local draft recovery with a versioned recovery envelope, project identity, saved-time display and explicit warnings when an older backup is retained; project JSON import/export, current-frame PNG export, PNG-sequence ZIP export with timing manifest, and WebM export.
 - Still-image reference import (PNG/JPEG/WebP), compressed to bounded JPEG data in the project, with move, fit, position/size, opacity, horizontal flip, lock, visibility and remove controls. Reference images remain non-exporting guides behind artwork.
 - Undo/redo history stores reference metadata separately from shared image assets to avoid duplicating encoded image data in every history snapshot.
 - StickMotion procedural animation engine and command-line tools.
@@ -24,7 +25,7 @@ This file distinguishes features that are implemented in the current source from
 
 ## Not yet implemented
 
-- Raster brush engine, pressure tilt/azimuth response, texture brushes, smudge, blur and flood fill.
+- Per-layer frame tracks; raster brush engine, pressure tilt/azimuth response, texture brushes, smudge, blur and flood fill.
 - Clipping masks, alpha lock, nested layer groups and full raster cel workflow.
 - Video references, rotoscoping and animated reference sequences. Still-image tracing references are implemented.
 - Audio tracks, waveform tools, voice recording, sound mixing and lip-sync.

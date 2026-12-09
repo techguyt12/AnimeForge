@@ -9,6 +9,7 @@ The AI ambition is not to return only a finished video: it should produce an edi
 ## What works in v0.9.1
 
 - Local browser Drawing Studio, launched using `stickmotion studio`.
+- Editable eight-frame bouncing-ball starter project, with separate ground and character layers, available from the `Sample` button.
 - Pencil, ink-pen and marker presets; pencil/eraser stroke stabilisation; line, rectangle and ellipse tools.
 - Solid and linear-gradient fills for rectangles and ellipses, with horizontal, vertical and diagonal direction.
 - Editable canvas background colour and single-frame PNG export.
@@ -19,9 +20,9 @@ The AI ambition is not to return only a finished video: it should produce an edi
 - Logical layer groups with create, rename, collapse, visibility and per-layer group assignment.
 - Layer reordering and duplication across all animation frames, preserving the shared layer order.
 - Merge down for compatible layers: normal blend, 100% opacity and no eraser strokes. Unsafe merges are blocked to avoid changing the artwork.
-- Frame-by-frame timeline: add, duplicate, delete, select, set exposure/hold duration and reorder by drag-and-drop, `Alt+Left` / `Alt+Right` or the Frame properties Earlier / Later buttons.
+- Frame-by-frame timeline: add, duplicate, delete, select, set exposure/hold duration and reorder by drag-and-drop, `Alt+Left` / `Alt+Right` or the Frame properties Earlier / Later buttons. Shift-click selects a range; Ctrl/⌘-click toggles frames. Duplicate, reorder, delete, clear the active layer or set the hold across selected frames as one undoable edit.
 - Onion skin, playback, undo/redo, local autosave/recovery and editable JSON project import/export.
-- Browser WebM export, responsive Properties drawer and local-only HTTP server binding.
+- Browser WebM export, PNG-sequence ZIP export with per-frame hold/FPS manifest, responsive Properties drawer and local-only HTTP server binding.
 - Non-destructive reference-image import for PNG, JPEG and WebP; references can be moved on-canvas, positioned numerically, resized, opacity-adjusted, flipped, hidden, locked and removed. Up to 8 compressed reference images are stored inside the project, with an aggregate 8-million-source-pixel cap; they render behind drawings and are not included in exports.
 - Undo/redo snapshots keep reference image bytes in a shared asset store instead of duplicating the image data in every history entry.
 - Browser recovery now records project identity and save time; oversized drafts retain the previous backup and warn clearly when it may be older or belong to another project.
@@ -33,7 +34,7 @@ The AI ambition is not to return only a finished video: it should produce an edi
 
 ## Not implemented yet
 
-- Raster-based brushes, smudge, blur, flood-fill bucket, alpha lock, clipping masks and nested groups. (Current brushes are editable vector strokes.)
+- Per-layer frame tracks, raster-based brushes, smudge, blur, flood-fill bucket, alpha lock, clipping masks and nested groups. (Current brushes are editable vector strokes; frame selection operates on whole frames.)
 - Video reference import, rotoscoping and animated reference sequences. Still-image references are now supported.
 - Audio tracks, waveform editing, voice recording, sound mixing and lip-sync.
 - Character rig editor, advanced IK, motion capture and editable procedural action tracks in Drawing Studio.
