@@ -126,5 +126,32 @@ class BrowserSmokeTests(unittest.TestCase):
             page.close()
 
 
+    def test_canvas_auto_fit_stays_stable_when_viewport_resizes(self):
+        page = self._open()
+        try:
+            sizes = (
+                (1280, 720),
+                (1024, 768),
+                (800, 600),
+                (390, 844),
+                (1366, 768),
+            )
+            for width, height in sizes:
+                page.set_viewport_size({"width": width, "height": height})
+                page.wait_for_timeout(180)
+
+            resize_errors = [
+                message for message in self.problems
+                if "resizeobserver loop" in message.lower()
+            ]
+            self.assertEqual(
+                resize_errors,
+                [],
+                "Canvas auto-fit caused a ResizeObserver loop",
+            )
+        finally:
+            page.close()
+
+
 if __name__ == "__main__":
     unittest.main()

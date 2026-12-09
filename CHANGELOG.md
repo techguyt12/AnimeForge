@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased ? Server hardening, CI and browser coverage
+## Unreleased — Server hardening, CI and browser coverage
 
 - Added Content-Security-Policy, `X-Content-Type-Options`, `Referrer-Policy` and `Cache-Control: no-store` response headers.
 - The local Studio server warns when bound to a non-loopback host because the editor has no login.

@@ -814,7 +814,18 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
   function moveLayer(layerId,direction){const index=project.frames[currentFrame].layers.findIndex(x=>x.id===layerId),target=index+direction;if(index<0||target<0||target>=project.frames[currentFrame].layers.length)return;snapshot();for(const frame of project.frames){const from=frame.layers.findIndex(x=>x.id===layerId);if(from<0)continue;const [item]=frame.layers.splice(from,1);frame.layers.splice(from+direction,0,item);}markDirty(true);renderAll();}
   function mergeLayerDown(){const layers=project.frames[currentFrame].layers,index=layers.findIndex(x=>x.id===selectedLayerId);if(index<=0){toast("Choose a layer above another layer");return;}const top=layers[index],bottom=layers[index-1];const allFramesSafe=project.frames.every(frame=>{const at=frame.layers[index],below=frame.layers[index-1];return at&&below&&(at.blendMode||"source-over")==="source-over"&&(below.blendMode||"source-over")==="source-over"&&(at.opacity??1)===1&&(below.opacity??1)===1&&at.visible===below.visible&&at.groupId===below.groupId&&![...at.strokes,...below.strokes].some(st=>st.tool==="eraser");});if(!allFramesSafe){toast("Merge requires normal, 100% opacity layers without eraser strokes");return;}snapshot();for(const frame of project.frames){const at=frame.layers[index],below=frame.layers[index-1];invalidateLayerBitmap(below);invalidateLayerBitmap(at);below.strokes=below.strokes.concat(at.strokes);frame.layers.splice(index,1);}selectedLayerId=bottom.id;setSelection([]);markDirty(true);renderAll();toast("Layers merged down");}
   function updateZoom(value){zoom=Math.max(25,Math.min(400,Math.round(Number(value)||100)));$("zoomSlider").value=zoom;$("zoomLabel").textContent=zoom+"%";$("canvasWrap").style.width=`${W*zoom/100}px`;$("canvasWrap").style.aspectRatio=`${W}/${H}`;}
-  function fitStageZoom(){const area=$("stageArea");if(!area)return;const availW=Math.max(160,area.clientWidth-48),availH=Math.max(120,area.clientHeight-48);const fit=Math.floor(Math.min(availW/W,availH/H)*100);updateZoom(Math.max(25,Math.min(400,fit)));}
+  function fitStageZoom(){
+    const area=$("stageArea");
+    if(!area)return;
+    const style=getComputedStyle(area);
+    const paddingX=(parseFloat(style.paddingLeft)||0)+(parseFloat(style.paddingRight)||0);
+    const paddingY=(parseFloat(style.paddingTop)||0)+(parseFloat(style.paddingBottom)||0);
+    // Leave room for the canvas border and rounding after subtracting actual stage padding.
+    const availW=Math.max(160,area.clientWidth-paddingX-4);
+    const availH=Math.max(120,area.clientHeight-paddingY-4);
+    const fit=Math.max(25,Math.min(400,Math.floor(Math.min(availW/W,availH/H)*100)));
+    if(fit!==zoom||!$("canvasWrap").style.width)updateZoom(fit);
+  }
   function pointFromEvent(e){const r=stage.getBoundingClientRect();const penPressure=$("pressureToggle").checked&&e.pointerType==="pen"&&Number.isFinite(e.pressure)&&e.pressure>0;return{x:Math.max(0,Math.min(W,(e.clientX-r.left)/r.width*W)),y:Math.max(0,Math.min(H,(e.clientY-r.top)/r.height*H)),pressure:penPressure?Math.max(.05,Math.min(1,e.pressure)):.5};}
   function distanceToSegment(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,len=dx*dx+dy*dy;if(!len)return Math.hypot(p.x-a.x,p.y-a.y);const t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/len));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy));}
   function hitStroke(stroke,p){const pts=stroke.points||[];if(!pts.length)return false;const tolerance=Math.max(8,(stroke.size||5)*1.6);if(stroke.tool==="rectangle"||stroke.tool==="ellipse"){const b=strokeBounds(stroke);return p.x>=b.x-tolerance&&p.x<=b.x+b.w+tolerance&&p.y>=b.y-tolerance&&p.y<=b.y+b.h+tolerance;}if(pts.length===1)return Math.hypot(p.x-pts[0].x,p.y-pts[0].y)<=tolerance;if(pts.some((q,i)=>i>0&&distanceToSegment(p,pts[i-1],q)<=tolerance))return true;return false;}
@@ -1089,7 +1100,7 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
     }
 
     btn.disabled=true;
-    btn.textContent="Rendering?";
+    btn.textContent="Rendering…";
     const resetButton=()=>{btn.disabled=false;btn.textContent="Export WebM";};
     const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
     const track=stream.getVideoTracks()[0];
