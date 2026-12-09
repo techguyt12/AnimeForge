@@ -72,18 +72,25 @@ The policy change applies only to the current PowerShell process.
 | Action | Control |
 |---|---|
 | Pencil / Eraser | `B` / `E` |
+| Eyedropper / Pan | `I` (`Shift`+click for fill colour) / `H` (or middle-mouse drag) |
+| Brush size | `[` / `]` |
+| Zoom / Fit canvas | `Ctrl+Wheel`, zoom slider (25%–400%), or `Fit` |
+| Guide grid / Symmetry / Onion skin | `Grid` (Off / Thirds / 48px) · `Symmetry` (Off / Vertical / Horizontal) · `Onion` (tinted prev/next) |
+| Constrain line / shape | Hold `Shift` while drawing Line (45° snap), Rectangle (square), or Ellipse (circle) |
+| Timeline scrubber & loop | Scrub slider and `Loop` / `Once` toggle in timeline header |
 | Select / Move | `V` |
 | Lasso select | `L`, then drag a polygon around strokes |
 | Add/remove from selection | `Shift` + click |
-| Resize selected strokes | Drag the lower-right selection handle |
+| Resize / transform selection | Drag the lower-right selection handle, or use Flip H/V & Apply colour/size |
 | Copy / Paste | `Ctrl+C` / `Ctrl+V` |
 | Duplicate / Delete | `Ctrl+D` / `Delete` |
+| Clear active layer (current frame) | `Clear layer` in timeline bar |
 | Undo / Redo | `Ctrl+Z` / `Ctrl+Y` |
 | Playback | `Space` |
 | Previous / next frame | Left / right arrows |
 | Layer lock | Lock icon in layer row |
 | Import reference image | Reference images → Import |
-| Move reference image | Select reference in Properties, press `R`, drag on canvas |
+| Move / resize reference image | Select reference, press `R`, drag image to move or corner handle to resize (`Shift` for free aspect) |
 | Adjust reference | Reference image position, size, opacity and flip controls |
 | Layer order | Up / down buttons in layer row |
 | Layer blend mode | Blend dropdown in layer row |
