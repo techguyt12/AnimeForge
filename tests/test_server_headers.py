@@ -32,9 +32,14 @@ class StudioServerTests(unittest.TestCase):
 
     def test_files_outside_ui_directory_are_not_served(self):
         for path in ("/../pyproject.toml", "/..%2f..%2fpyproject.toml"):
-            with self.assertRaises(urllib.error.HTTPError) as ctx:
-                urllib.request.urlopen(self.base + path)
-            self.assertEqual(ctx.exception.code, 404)
+            try:
+                response = urllib.request.urlopen(self.base + path)
+            except urllib.error.HTTPError as exc:
+                with exc:
+                    self.assertEqual(exc.code, 404)
+            else:
+                response.close()
+                self.fail(f"Unexpectedly served a private path: {path}")
 
     def test_loopback_detection(self):
         for host in ("127.0.0.1", "localhost", "::1"):

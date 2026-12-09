@@ -7,8 +7,11 @@ import ipaddress
 from pathlib import Path
 import webbrowser
 
-# The studio is one self-contained page: no external scripts, fonts or network calls.
-# This policy keeps it that way (inline code is required by the single-file design).
+
+class _StudioHTTPServer(ThreadingHTTPServer):
+    allow_reuse_address = True
+
+
 CONTENT_SECURITY_POLICY = (
     "default-src 'self'; "
     "script-src 'self' 'unsafe-inline'; "
@@ -22,7 +25,7 @@ CONTENT_SECURITY_POLICY = (
 
 
 class StudioRequestHandler(SimpleHTTPRequestHandler):
-    """Static file handler with security headers and no stale-UI caching."""
+    """Serve Studio files with security headers and no stale-UI caching."""
 
     def end_headers(self) -> None:
         self.send_header("Content-Security-Policy", CONTENT_SECURITY_POLICY)
@@ -31,9 +34,16 @@ class StudioRequestHandler(SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
+    def log_message(self, format: str, *args: object) -> None:
+        return
+
+
+# Keep the previous private name as a compatibility alias.
+_StudioHTTPHandler = StudioRequestHandler
+
 
 def is_loopback_host(host: str) -> bool:
-    """True when ``host`` only accepts connections from this computer."""
+    """Return True only for localhost or a loopback IP address."""
     if host == "localhost":
         return True
     try:
@@ -55,14 +65,16 @@ def run_studio(host: str = "127.0.0.1", port: int = 8765, open_browser: bool = T
 
     handler = partial(StudioRequestHandler, directory=str(directory))
     try:
-        server = ThreadingHTTPServer((host, port), handler)
+        server = _StudioHTTPServer((host, port), handler)
     except OSError as exc:
         raise RuntimeError(f"Could not start AnimeForge Studio at http://{host}:{port}: {exc}") from exc
 
     url = f"http://{host}:{server.server_port}/"
     if not is_loopback_host(host):
-        print(f"WARNING: {host} is reachable from other devices on your network. "
-              "The studio has no login; only use this on a network you trust.")
+        print(
+            f"WARNING: {host} is reachable from other devices on your network. "
+            "The studio has no login; only use this on a network you trust."
+        )
     print("AnimeForge Drawing Studio (alpha)")
     print(f"Local address: {url}")
     print("This editor stores drawings in your browser until you download a project file.")

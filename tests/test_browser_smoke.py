@@ -75,11 +75,14 @@ class BrowserSmokeTests(unittest.TestCase):
             page.mouse.move(box["x"] + 40 + i * 12, box["y"] + 40 + i * 6)
         page.mouse.up()
         page.click("#addFrameBtn")
+        page.click('.inspector-tab[data-tab="scene"]')
         with tempfile.TemporaryDirectory() as tmp:
             ref = Path(tmp) / "ref.png"
             ref.write_bytes(_tiny_png())
-            page.set_input_files("#referenceFileInput", str(ref))
-            page.wait_for_selector(".reference-row")
+            with page.expect_file_chooser() as chooser:
+                page.click("#importReferenceBtn")
+            chooser.value.set_files(str(ref))
+            page.wait_for_selector(".reference-row", state="visible")
         with page.expect_download(timeout=8000) as png:
             page.click("#exportFrameBtn")
         self.assertTrue(png.value.suggested_filename.endswith(".png"))

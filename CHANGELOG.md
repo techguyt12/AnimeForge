@@ -1,16 +1,26 @@
 # Changelog
 
-## Unreleased — Server hardening and CI
+## Unreleased ? Server hardening, CI and browser coverage
 
-- Local studio server now sends a Content-Security-Policy, `X-Content-Type-Options`, `Referrer-Policy` and `Cache-Control: no-store` (so a restarted studio never serves a stale UI).
-- `stickmotion studio` warns when started with a non-loopback `--host`, because the studio has no login.
-- Added GitHub Actions CI (Python 3.10/3.12/3.13 tests plus a JavaScript syntax check of the studio page).
-- Added server tests: headers, path-traversal rejection, loopback detection and "no external resources" guard.
-- Fixed a layout bug: at common laptop sizes (e.g. 1280×720) the canvas overflowed its row and covered the timeline buttons and left toolbar. The workspace row is now constrained so the stage scrolls instead of overlapping.
-- The canvas now auto-fits the window on load and when resizing (until you move the zoom control yourself).
-- Added optional real-browser smoke tests (Playwright, skipped when not installed): draw, add frame, import reference, export PNG, save project, no console/CSP errors, and a canvas-never-covers-timeline check at four screen sizes. CI runs them in a separate job.
-- Fixed WebM export: it could download an empty 0-byte file and still report success, could leave the button stuck on "Rendering…" after an error, and could drop the final frame. It now requests each frame explicitly, keeps the last frame long enough to record, always restores the button, and shows a clear message instead of saving an empty file. A new browser test checks the output is a real WebM file.
-- Verified in headless Chromium that the security policy does not block drawing, reference import or PNG/project export. Real-device (touch/stylus) behaviour is still untested.
+- Added Content-Security-Policy, `X-Content-Type-Options`, `Referrer-Policy` and `Cache-Control: no-store` response headers.
+- The local Studio server warns when bound to a non-loopback host because the editor has no login.
+- Added regression tests for response headers, path-traversal attempts, loopback detection and external resources.
+- Added GitHub Actions tests for Python 3.10, 3.12 and 3.13, plus JavaScript syntax validation and a separate Playwright/Chromium browser job.
+- Constrained the workspace grid so the drawing canvas cannot cover the timeline controls; the canvas now fits on load and responds to workspace resizing until the user changes zoom manually.
+- Added browser smoke tests for drawing, frames, reference import, PNG/project export, WebM export and timeline layout at multiple screen sizes.
+- Improved WebM export cleanup, final-frame capture, error handling and empty-file detection.
+- Real-device touch and stylus behaviour still needs separate testing.
+
+## 0.9.2 — Export and project guardrails (in development)
+
+- MP4 export now renders its PNG sequence into a fresh temporary directory, preventing leftover frames from earlier exports from extending a shorter video.
+- Frame and layer creation respect the same limits used by project validation.
+- Project imports are rejected by file size before the editor reads the file; document-wide frame-layer, stroke and point budgets are validated.
+- Project download validates the document and size before creating a file, avoiding knowingly saving a project that cannot be reopened.
+- Added a regression test for exporting a long animation followed by a shorter one.
+- Complexity limits are provisional guardrails pending real 4 GB / 8 GB / 16 GB device measurements; this release does not certify minimum hardware support.
+
+
 
 ## 0.9.1 — Project recovery reliability
 

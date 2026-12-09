@@ -22,6 +22,9 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Run Python tests
         run: python -m unittest discover -s tests -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Check Drawing Studio JavaScript syntax
         run: |
           python - <<'PY'
@@ -43,4 +46,4 @@ jobs:
           python -m pip install playwright
           python -m playwright install --with-deps chromium
       - name: Run browser smoke tests
-        run: python -m unittest tests.test_browser_smoke -v
+        run: python -m unittest discover -s tests -p 'test_browser_smoke.py' -v

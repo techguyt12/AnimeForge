@@ -59,7 +59,7 @@ class DrawingStudioFeatureTests(unittest.TestCase):
 
     def test_old_projects_are_normalized_on_import(self):
         self.assertIn('function normalizeProject(data)', self.source)
-        self.assertIn('normalizeProject(JSON.parse(await file.text()))', self.source)
+        self.assertIn('const data=normalizeProject(JSON.parse(raw))', self.source)
 
     def test_brush_presets_and_stabilizer_are_available(self):
         self.assertIn('id="brushPreset"', self.source)
@@ -162,6 +162,37 @@ class DrawingStudioFeatureTests(unittest.TestCase):
     def test_frame_reorder_keeps_visual_thumbnail_cache(self):
         self.assertIn('markDirty(false,false);renderAll();toast(`Frame moved to position', self.source)
         self.assertIn('invalidateFrameThumbnail(removedFrame)', self.source)
+
+
+    def test_project_limits_are_checked_before_import_and_before_save(self):
+        for declaration in [
+            "const MAX_FRAMES = 2000",
+            "const MAX_PROJECT_FILE_BYTES = 32 * 1024 * 1024",
+            "const MAX_LAYERS_PER_FRAME = 200",
+            "const MAX_FRAME_LAYER_CELLS = 40000",
+            "const MAX_TOTAL_STROKES = 25000",
+            "const MAX_TOTAL_POINTS = 400000",
+        ]:
+            self.assertIn(declaration, self.source)
+
+        import_handler = self.source.split('$("openProjectInput").onchange', 1)[1].split('$("newProjectBtn").onclick', 1)[0]
+        self.assertIn("file.size>MAX_PROJECT_FILE_BYTES", import_handler)
+        self.assertLess(import_handler.index("file.size>MAX_PROJECT_FILE_BYTES"), import_handler.index("file.text()"))
+        self.assertIn("totalStrokes+=layer.strokes.length", self.source)
+        self.assertIn("totalPoints+=stroke.points.length", self.source)
+        self.assertIn("frameLayerCells+=frame.layers.length", self.source)
+
+        add_frame = self.source.split("function addFrame(", 1)[1].split("function moveFrame(", 1)[0]
+        self.assertIn("project.frames.length>=MAX_FRAMES", add_frame)
+        save_handler = self.source.split("function saveProject()", 1)[1].split('$("projectName").oninput', 1)[0]
+        self.assertIn("validateProject(project)", save_handler)
+
+    def test_layer_creation_obeys_document_layer_budget(self):
+        add_layer = self.source.split("function addLayer()", 1)[1].split("function duplicateLayer()", 1)[0]
+        duplicate_layer = self.source.split("function duplicateLayer()", 1)[1].split("function", 2)[0]
+        self.assertIn("MAX_LAYERS_PER_FRAME", add_layer)
+        self.assertIn("MAX_FRAME_LAYER_CELLS", add_layer)
+        self.assertIn("MAX_FRAME_LAYER_CELLS", duplicate_layer)
 
 
 if __name__ == "__main__":
