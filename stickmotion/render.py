@@ -6,6 +6,7 @@ import html
 from pathlib import Path
 import shutil
 import subprocess
+import tempfile
 
 from .model import Scene
 from .svg import render_frame
@@ -83,20 +84,31 @@ def export_mp4(scene: Scene, output_dir: str | Path, destination: str | Path) ->
 
     output = Path(output_dir)
     frames_dir = output / "frames"
-    png_dir = output / "png"
-    png_dir.mkdir(parents=True, exist_ok=True)
     frame_count = max(1, int(round(scene.duration * scene.fps)))
-    for index in range(frame_count):
-        svg_path = frames_dir / f"frame_{index:05d}.svg"
-        png_path = png_dir / f"frame_{index:05d}.png"
-        cairosvg.svg2png(url=str(svg_path), write_to=str(png_path), output_width=scene.width, output_height=scene.height)
 
     destination_path = Path(destination)
     destination_path.parent.mkdir(parents=True, exist_ok=True)
-    command = [
-        ffmpeg, "-y", "-loglevel", "error", "-framerate", str(scene.fps),
-        "-i", str(png_dir / "frame_%05d.png"), "-c:v", "libx264", "-pix_fmt", "yuv420p",
-        "-movflags", "+faststart", str(destination_path),
-    ]
-    subprocess.run(command, check=True)
+
+    # Use a fresh, private sequence directory for every export. Reusing
+    # output/png lets frames from an earlier, longer export leak into FFmpeg's
+    # numbered image sequence when the next export is shorter.
+    with tempfile.TemporaryDirectory(prefix="animeforge-mp4-") as temporary_png_dir:
+        png_dir = Path(temporary_png_dir)
+        for index in range(frame_count):
+            svg_path = frames_dir / f"frame_{index:05d}.svg"
+            png_path = png_dir / f"frame_{index:05d}.png"
+            cairosvg.svg2png(
+                url=str(svg_path),
+                write_to=str(png_path),
+                output_width=scene.width,
+                output_height=scene.height,
+            )
+
+        command = [
+            ffmpeg, "-y", "-loglevel", "error", "-framerate", str(scene.fps),
+            "-i", str(png_dir / "frame_%05d.png"), "-c:v", "libx264", "-pix_fmt", "yuv420p",
+            "-movflags", "+faststart", str(destination_path),
+        ]
+        subprocess.run(command, check=True)
+
     return destination_path
