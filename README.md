@@ -24,6 +24,7 @@ The AI ambition is not to return only a finished video: it should produce an edi
 - Frame-by-frame timeline: add, duplicate, delete, select, set exposure/hold duration and reorder by drag-and-drop, `Alt+Left` / `Alt+Right` or the Frame properties Earlier / Later buttons. Shift-click selects a range; Ctrl/⌘-click toggles frames. Arrow keys, scrubber, cel strip and Previous/Next navigation select one frame and clear multi-selection. Playback follows the active frame and keeps selection on the playing frame. Hold edits apply to the active frame or all selected frames; the field label shows the selected count. Duplicate, group-reorder, delete, clear the active layer and multi-frame hold edits are one undoable edit.
 - Onion skin, playback, undo/redo, local autosave/recovery and editable JSON project import/export.
 - Browser WebM export, PNG-sequence ZIP export with per-frame hold/FPS manifest, responsive Properties drawer and local-only HTTP server binding.
+- Resizable desktop Inspector with pointer and keyboard controls; its width preference is saved in the current browser. The compact mobile Inspector remains a slide-out drawer.
 - Non-destructive reference-image import for PNG, JPEG and WebP; references can be moved on-canvas, positioned numerically, resized, opacity-adjusted, flipped, hidden, locked and removed. Up to 8 compressed reference images are stored inside the project, with an aggregate 8-million-source-pixel cap; they render behind drawings and are not included in exports.
 - Undo/redo snapshots keep reference image bytes in a shared asset store instead of duplicating the image data in every history entry.
 - Browser recovery now records project identity and save time; oversized drafts retain the previous backup and warn clearly when it may be older or belong to another project.
@@ -81,6 +82,7 @@ The policy change applies only to the current PowerShell process.
 | Guide grid / Symmetry / Onion skin | `Grid` (Off / Thirds / 48px) · `Symmetry` (Off / Vertical / Horizontal) · `Onion` (tinted prev/next) |
 | Constrain line / shape | Hold `Shift` while drawing Line (45° snap), Rectangle (square), or Ellipse (circle) |
 | Timeline scrubber & loop | Scrub slider and `Loop` / `Once` toggle in timeline header |
+| Inspector width | Drag the divider or focus it and use `←` / `→`; `Home` and `End` set the narrowest and widest sizes |
 | Frame selection | Shift-click range; Ctrl/⌘-click toggle; ordinary frame navigation selects only its destination |
 | Frame hold | Sets the active frame's exposure, or every selected frame's exposure |
 | Select / Move | `V` |

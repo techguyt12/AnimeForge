@@ -39,7 +39,7 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
 .top-actions{display:flex;align-items:center;gap:6px}
 .top-actions button{font-size:12px;padding:6px 11px}
 .ai-chip{border:1px solid rgba(244,183,104,.28);background:rgba(244,183,104,.09);color:#f6c884;border-radius:99px;padding:5px 10px;font-size:11px;font-weight:600;white-space:nowrap}
-.workspace{display:grid;grid-template-columns:54px minmax(320px,1fr) 268px;grid-template-rows:minmax(0,1fr);min-height:0;overflow:hidden}
+.workspace{--inspector-width:268px;display:grid;grid-template-columns:54px minmax(320px,1fr) 18px minmax(220px,var(--inspector-width));grid-template-rows:minmax(0,1fr);min-height:0;overflow:hidden}
 .toolbar{background:var(--panel);border-right:1px solid var(--line);padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:5px}
 .tool{width:40px;height:40px;padding:0;border-radius:10px;border:1px solid transparent;background:transparent;color:#98a6b9;position:relative}
 .tool svg.ico{width:18px;height:18px}
@@ -70,6 +70,10 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
 .stage-hint{position:absolute;left:12px;bottom:10px;color:#4a5564;background:rgba(255,255,255,.82);backdrop-filter:blur(6px);padding:4px 9px;border-radius:99px;font-size:10px;font-weight:500;pointer-events:none;transition:opacity .2s}
 .canvas-wrap:hover .stage-hint{opacity:.25}
 .inspector{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.inspector-resizer{position:relative;z-index:3;display:block;width:18px;height:100%;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;cursor:col-resize;touch-action:none}
+.inspector-resizer::before{content:"";position:absolute;left:8px;top:0;bottom:0;width:2px;border-radius:2px;background:#344353;transition:background .14s,box-shadow .14s}
+.inspector-resizer:hover::before,.inspector-resizer:focus-visible::before,.inspector-resizer.is-dragging::before{background:var(--accent);box-shadow:0 0 10px rgba(82,226,190,.38)}
+.inspector-resizer:focus-visible{outline:none;box-shadow:none}
 .panel-heading{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:750;padding:12px 13px 8px}
 .panel-heading small{font-size:10px;font-weight:600;color:var(--accent2);background:var(--accent-soft);padding:2px 7px;border-radius:99px}
 .inspector-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:0 12px 10px;border-bottom:1px solid var(--line)}
@@ -155,9 +159,9 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 .kbd{font-size:9px;padding:1px 5px;border:1px solid #415166;border-radius:4px;color:#aebccf;background:#161f2b}
 .hidden{display:none!important}
-@media(max-width:980px){.workspace{grid-template-columns:50px minmax(300px,1fr) 232px}.ai-chip,.scrubber-wrap{display:none}.top-actions .optional{display:none}}
+@media(max-width:980px){.workspace{--inspector-width:232px;grid-template-columns:50px minmax(300px,1fr) 18px minmax(220px,var(--inspector-width))}.ai-chip,.scrubber-wrap{display:none}.top-actions .optional{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
-@media(max-width:720px){.app{grid-template-rows:52px minmax(0,1fr) 176px}.brand small,.status,.divider-v{display:none}.topbar{padding:0 9px;gap:8px}.brand{font-size:12px}.top-actions{gap:4px}.top-actions button{padding:6px 7px;font-size:10px}.project-title{max-width:120px}.workspace{grid-template-columns:46px minmax(0,1fr);position:relative}.inspector{display:none}.inspector.mobile-open{display:flex;position:absolute;right:0;top:0;bottom:0;width:min(300px,calc(100vw - 52px));z-index:35;box-shadow:0 12px 38px #000b;border-left:1px solid var(--line)}#toggleInspectorBtn{display:inline-flex;padding:5px 8px;font-size:10px}.stage-area{padding:10px}.stagebar{padding:0 8px;gap:6px}.stage-meta{font-size:9px}.timeline{grid-template-rows:40px 1fr 22px}.timeline-head{padding:0 7px;gap:4px}.timeline-head button{font-size:10px;padding:4px 6px}#frameSelectionHint,.timeline-foot .shortcut-help{display:none}.timeline-foot{justify-content:flex-end}.timeline-foot .batch-action{font-size:8px;padding:3px 5px}.frame-card{flex-basis:86px}.frame-card canvas{width:74px;height:42px}}
+@media(max-width:720px){.app{grid-template-rows:52px minmax(0,1fr) 176px}.brand small,.status,.divider-v{display:none}.topbar{padding:0 9px;gap:8px}.brand{font-size:12px}.top-actions{gap:4px}.top-actions button{padding:6px 7px;font-size:10px}.project-title{max-width:120px}.workspace{grid-template-columns:46px minmax(0,1fr);position:relative}.inspector-resizer{display:none}.inspector{display:none}.inspector.mobile-open{display:flex;position:absolute;right:0;top:0;bottom:0;width:min(300px,calc(100vw - 52px));z-index:35;box-shadow:0 12px 38px #000b;border-left:1px solid var(--line)}#toggleInspectorBtn{display:inline-flex;padding:5px 8px;font-size:10px}.stage-area{padding:10px}.stagebar{padding:0 8px;gap:6px}.stage-meta{font-size:9px}.timeline{grid-template-rows:40px 1fr 22px}.timeline-head{padding:0 7px;gap:4px}.timeline-head button{font-size:10px;padding:4px 6px}#frameSelectionHint,.timeline-foot .shortcut-help{display:none}.timeline-foot{justify-content:flex-end}.timeline-foot .batch-action{font-size:8px;padding:3px 5px}.frame-card{flex-basis:86px}.frame-card canvas{width:74px;height:42px}}
 </style>
 </head>
 <body>
@@ -180,8 +184,8 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
     </div>
     <input id="openProjectInput" type="file" accept=".json,.animeforge,application/json" class="hidden">
   </header>
-  <main class="workspace">
-    <aside class="toolbar" aria-label="Drawing tools">
+  <main id="studioWorkspace" class="workspace">
+    <aside id="drawingToolbar" class="toolbar" aria-label="Drawing tools">
       <button class="tool active" data-tool="pencil" aria-label="Pencil (B)" aria-pressed="true"><svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span class="tip">Brush · B</span></button>
       <button class="tool" data-tool="eraser" aria-label="Eraser (E)" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg><span class="tip">Eraser · E</span></button>
       <button class="tool" data-tool="select" aria-label="Select and move (V)" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path d="m4 4 7 16 2.5-6.5L20 11Z"/></svg><span class="tip">Select · V</span></button>
@@ -215,6 +219,7 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
         </div>
       </div>
     </section>
+    <div id="inspectorResizeHandle" class="inspector-resizer" role="separator" aria-orientation="vertical" aria-controls="inspector" aria-label="Resize Inspector panel" aria-valuemin="220" aria-valuemax="480" aria-valuenow="268" aria-valuetext="268 pixels" aria-keyshortcuts="ArrowLeft ArrowRight Home End" tabindex="0" title="Drag to resize · Arrow keys adjust · Home/End set minimum/maximum"></div>
     <aside id="inspector" class="inspector">
       <div class="panel-heading">Inspector <small id="toolName">Pencil</small></div>
       <div class="inspector-tabs" role="tablist" aria-label="Inspector sections">
@@ -317,7 +322,73 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
   const MAX_FRAME_LAYER_CELLS = 40000;
   const MAX_TOTAL_STROKES = 25000;
   const MAX_TOTAL_POINTS = 400000;
+  const INSPECTOR_WIDTH_KEY = "animeforge.studio.inspector-width.v1";
+  const INSPECTOR_MIN_WIDTH = 220, INSPECTOR_MAX_WIDTH = 480, INSPECTOR_RESIZER_WIDTH = 18;
   const $ = (id) => document.getElementById(id);
+  const workspace = $("studioWorkspace"), inspectorResizeHandle = $("inspectorResizeHandle");
+  let inspectorPreferredWidth = window.innerWidth <= 980 ? 232 : 268;
+  try {
+    const savedInspectorWidth = Number(localStorage.getItem(INSPECTOR_WIDTH_KEY));
+    if (Number.isFinite(savedInspectorWidth) && savedInspectorWidth >= INSPECTOR_MIN_WIDTH && savedInspectorWidth <= INSPECTOR_MAX_WIDTH) inspectorPreferredWidth = Math.round(savedInspectorWidth);
+  } catch (_) {}
+  function inspectorWidthLimits() {
+    const compact = window.innerWidth <= 980;
+    const minimumStageWidth = compact ? 300 : 320;
+    const available = workspace.clientWidth - $("drawingToolbar").getBoundingClientRect().width - INSPECTOR_RESIZER_WIDTH - minimumStageWidth;
+    return {min:INSPECTOR_MIN_WIDTH,max:Math.max(INSPECTOR_MIN_WIDTH,Math.min(INSPECTOR_MAX_WIDTH,Math.floor(available)))};
+  }
+  function renderInspectorWidth() {
+    const limits = inspectorWidthLimits();
+    const width = Math.max(limits.min,Math.min(limits.max,inspectorPreferredWidth));
+    workspace.style.setProperty("--inspector-width",width+"px");
+    inspectorResizeHandle.setAttribute("aria-valuemin",String(limits.min));
+    inspectorResizeHandle.setAttribute("aria-valuemax",String(limits.max));
+    inspectorResizeHandle.setAttribute("aria-valuenow",String(width));
+    inspectorResizeHandle.setAttribute("aria-valuetext",width+" pixels");
+    return width;
+  }
+  function setInspectorWidth(requestedWidth,persist=false) {
+    const limits = inspectorWidthLimits();
+    inspectorPreferredWidth = Math.max(limits.min,Math.min(limits.max,Math.round(requestedWidth)));
+    const width = renderInspectorWidth();
+    if (persist) { try { localStorage.setItem(INSPECTOR_WIDTH_KEY,String(inspectorPreferredWidth)); } catch (_) {} }
+    return width;
+  }
+  renderInspectorWidth();
+  let inspectorResizePointer = null;
+  inspectorResizeHandle.addEventListener("pointerdown",event=>{
+    if (event.button!==0 || window.innerWidth<=720) return;
+    event.preventDefault();
+    inspectorResizePointer={pointerId:event.pointerId,startX:event.clientX,startWidth:renderInspectorWidth()};
+    inspectorResizeHandle.classList.add("is-dragging");
+    inspectorResizeHandle.setPointerCapture(event.pointerId);
+  });
+  inspectorResizeHandle.addEventListener("pointermove",event=>{
+    if (!inspectorResizePointer || event.pointerId!==inspectorResizePointer.pointerId) return;
+    setInspectorWidth(inspectorResizePointer.startWidth+inspectorResizePointer.startX-event.clientX);
+  });
+  function finishInspectorResize(event) {
+    if (!inspectorResizePointer || event.pointerId!==inspectorResizePointer.pointerId) return;
+    const pointerId=inspectorResizePointer.pointerId;
+    inspectorResizePointer=null;
+    inspectorResizeHandle.classList.remove("is-dragging");
+    try { if (inspectorResizeHandle.hasPointerCapture(pointerId)) inspectorResizeHandle.releasePointerCapture(pointerId); } catch (_) {}
+    try { localStorage.setItem(INSPECTOR_WIDTH_KEY,String(inspectorPreferredWidth)); } catch (_) {}
+  }
+  inspectorResizeHandle.addEventListener("pointerup",finishInspectorResize);
+  inspectorResizeHandle.addEventListener("pointercancel",finishInspectorResize);
+  inspectorResizeHandle.addEventListener("lostpointercapture",finishInspectorResize);
+  inspectorResizeHandle.addEventListener("keydown",event=>{
+    const current=renderInspectorWidth(),limits=inspectorWidthLimits(),step=event.shiftKey?32:12;
+    let next=null;
+    if(event.key==="ArrowLeft")next=current+step;
+    else if(event.key==="ArrowRight")next=current-step;
+    else if(event.key==="Home")next=limits.min;
+    else if(event.key==="End")next=limits.max;
+    if(next===null)return;
+    event.preventDefault();event.stopPropagation();setInspectorWidth(next,true);
+  });
+  window.addEventListener("resize",renderInspectorWidth);
   const stage = $("stageCanvas"), stageCtx = stage.getContext("2d");
   let project, currentFrame=0, selectedFrameIndices=new Set([0]), lastSelectedFrame=0, selectedLayerId="layer-1", activeTool="pencil", onion=false, gridMode=0, symmetryMode=0, loopPlayback=true, activeInspectorTab="draw", playing=false, playHandle=0, lastTick=0, zoom=100;
   let undoStack=[], redoStack=[], activeStroke=null, strokeBefore=null, dirty=false, toastTimer=0, modalResolve=null;

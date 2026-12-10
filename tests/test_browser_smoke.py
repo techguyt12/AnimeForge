@@ -449,6 +449,59 @@ class BrowserSmokeTests(unittest.TestCase):
         finally:
             page.close()
 
+    def test_inspector_resizes_by_pointer_and_keyboard_and_remembers_width(self):
+        page = self._open()
+        try:
+            handle = page.locator("#inspectorResizeHandle")
+            self.assertTrue(handle.is_visible())
+            start = int(handle.get_attribute("aria-valuenow"))
+            frame_label = page.locator("#currentFrameLabel").inner_text()
+            bounds = handle.bounding_box()
+            center_x = bounds["x"] + bounds["width"] / 2
+            center_y = bounds["y"] + bounds["height"] / 2
+            page.mouse.move(center_x, center_y)
+            page.mouse.down()
+            page.mouse.move(center_x - 48, center_y, steps=4)
+            page.mouse.up()
+
+            resized = int(handle.get_attribute("aria-valuenow"))
+            self.assertEqual(resized, start + 48)
+            self.assertAlmostEqual(page.locator("#inspector").bounding_box()["width"], resized, delta=1)
+            self.assertEqual(
+                page.evaluate("localStorage.getItem('animeforge.studio.inspector-width.v1')"),
+                str(resized),
+            )
+
+            page.reload()
+            page.wait_for_selector("#inspectorResizeHandle")
+            handle = page.locator("#inspectorResizeHandle")
+            self.assertEqual(int(handle.get_attribute("aria-valuenow")), resized)
+            handle.focus()
+            page.keyboard.press("ArrowLeft")
+            self.assertEqual(int(handle.get_attribute("aria-valuenow")), resized + 12)
+            page.keyboard.press("ArrowRight")
+            self.assertEqual(int(handle.get_attribute("aria-valuenow")), resized)
+            self.assertEqual(page.locator("#currentFrameLabel").inner_text(), frame_label)
+            page.keyboard.press("End")
+            self.assertEqual(handle.get_attribute("aria-valuenow"), handle.get_attribute("aria-valuemax"))
+            page.keyboard.press("Home")
+            self.assertEqual(handle.get_attribute("aria-valuenow"), handle.get_attribute("aria-valuemin"))
+            self.assertEqual(handle.get_attribute("aria-valuetext"), "220 pixels")
+        finally:
+            page.close()
+
+    def test_mobile_inspector_keeps_drawer_and_hides_desktop_resize_handle(self):
+        page = self._open(width=600, height=800)
+        try:
+            self.assertFalse(page.locator("#inspectorResizeHandle").is_visible())
+            self.assertTrue(page.locator("#toggleInspectorBtn").is_visible())
+            page.click("#toggleInspectorBtn")
+            self.assertTrue(page.locator("#inspector").is_visible())
+            self.assertTrue(page.locator("#inspector").evaluate("el => el.classList.contains('mobile-open')"))
+            self.assertFalse(page.locator("#inspectorResizeHandle").is_visible())
+        finally:
+            page.close()
+
 
     def test_inspector_tabs_support_arrow_home_end_keyboard_navigation(self):
         page = self._open()

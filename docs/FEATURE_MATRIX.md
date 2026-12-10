@@ -14,6 +14,7 @@ This file distinguishes features that are implemented in the current source from
 - Editable canvas background colour.
 - Stroke selection, lasso, move, resize, copy, paste, duplicate and delete.
 - Layers with visibility, lock, opacity, blend modes and flat logical groups.
+- Resizable desktop Inspector with a keyboard-accessible separator, saved width preference and retained mobile drawer behavior.
 - Active-layer cel strip with populated/empty indicators and direct frame navigation.
 - Add, duplicate, reorder, delete and safe merge-down layers. Layer IDs/order remain consistent across frames.
 - Frame timeline, frame exposure, onion skin, playback, undo/redo and frame reorder by desktop drag-and-drop, keyboard shortcuts or Earlier/Later controls. Shift-click selects a range and Ctrl/⌘-click toggles frames. Arrow keys, scrubber, cel strip and Previous/Next navigation collapse multi-selection to the destination; playback keeps only its current frame selected. Hold changes apply to the active frame or all selected frames. Duplicate, group-reorder, delete, clear the active layer and multi-frame hold changes are undoable batch edits.

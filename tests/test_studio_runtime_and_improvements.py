@@ -144,10 +144,13 @@ function makeEl(tag, id) {
     checked: false,
     disabled: false,
     dataset: {},
-    style: {},
+    style: {
+      setProperty(name, value) { this[name] = String(value); },
+      getPropertyValue(name) { return this[name] || ""; },
+    },
     width: 960,
     height: 540,
-    clientWidth: 900,
+    clientWidth: id === "studioWorkspace" ? 1280 : 900,
     clientHeight: 500,
     scrollLeft: 0,
     scrollTop: 0,
@@ -158,7 +161,10 @@ function makeEl(tag, id) {
     append(...items) { children.push(...items); },
     scrollIntoView() {},
     setPointerCapture() {},
-    getBoundingClientRect() { return { left: 0, top: 0, width: 960, height: 540 }; },
+    getBoundingClientRect() {
+      const widths = { studioWorkspace: 1280, drawingToolbar: 54, inspectorResizeHandle: 18 };
+      return { left: 0, top: 0, width: widths[id] || 960, height: 540 };
+    },
     querySelectorAll() { return []; },
     addEventListener(type, fn) {
       if (!listeners.has(type)) listeners.set(type, []);
@@ -252,7 +258,7 @@ const context = {
       docListeners.get(type).push(fn);
     },
   },
-  window: { addEventListener() {} },
+  window: { innerWidth: 1280, addEventListener() {} },
   Image: function () { this.onload = null; this.onerror = null; this.complete = true; this.naturalWidth = 400; this.naturalHeight = 200; },
 };
 context.window.document = context.document;
