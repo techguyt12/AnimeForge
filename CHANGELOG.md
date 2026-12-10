@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — Multi-layer timeline
+
+- Replaced the selected-layer-only cel strip with a shared frame ruler and aligned cel tracks for every drawing layer.
+- Cel blocks show populated/empty state and scale with the frame's exposure hold; clicking a cell selects its layer and frame.
+- Added synchronized playhead/selection, keyboard movement between frames and tracks, plus per-layer visibility, lock and reorder controls.
+- Added horizontal/vertical track scrolling and an accessible, persistent timeline-height divider without changing the project format.
+
+## Unreleased — Studio keyboard accessibility
+
+- Added visible keyboard-focus outlines and made drawing-tool shortcut hints appear when reached by keyboard.
+- Inspector tabs now support Left/Right arrows, Home and End with a single tab stop and correctly linked tab panels; handled keys no longer bubble into timeline shortcuts.
+- Exposed the selected drawing tool through an accessible pressed state.
+- Respects reduced-motion preferences for interface transitions.
+
 ## Unreleased — Graphics rendering polish
 
 - Joined the two leg roots with a solid hip segment to remove the pointed gap between the thigh strokes.

@@ -40,7 +40,16 @@ class BrowserSmokeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         handler = partial(StudioRequestHandler, directory=str(studio_directory()))
-        cls.server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        # Chromium blocks several legacy service ports, so avoid low ports that
+        # Windows may return for port=0 in restricted test environments.
+        for port in range(49152, 65536):
+            try:
+                cls.server = ThreadingHTTPServer(("127.0.0.1", port), handler)
+                break
+            except OSError:
+                continue
+        else:
+            raise RuntimeError("Could not reserve a safe loopback port for browser tests")
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
         cls.url = f"http://127.0.0.1:{cls.server.server_port}/"
         cls.pw = sync_playwright().start()
@@ -78,6 +87,71 @@ class BrowserSmokeTests(unittest.TestCase):
         with page.expect_download(timeout=10000) as saved:
             page.click("#saveProjectBtn")
         return json.loads(Path(saved.value.path()).read_text(encoding="utf-8"))
+
+    def test_brand_header_export_menu_and_timeline_layout_at_desktop_sizes(self):
+        page = self._open(width=1920, height=1080)
+        try:
+            logo = page.locator(".brand-logo")
+            page.wait_for_function(
+                """() => { const image = document.querySelector('.brand-logo');
+                    return image && image.complete && image.naturalWidth > 0; }"""
+            )
+            self.assertEqual(logo.get_attribute("src"), "assets/animeforge-mark.svg")
+            self.assertEqual(page.locator(".brand").get_attribute("aria-label"), "AnimeForge 2D Animation Studio")
+            self.assertEqual(page.locator(".brand-wordmark").inner_text().replace("\n", ""), "AnimeForge")
+            self.assertEqual(page.locator(".brand small").inner_text(), "2D Animation Studio")
+            self.assertEqual(page.locator(".ai-chip").count(), 0)
+
+            sizes = ((1920, 1080, "204px", 280), (1366, 768, "204px", 280), (900, 768, "184px", 280))
+            for width, height, expected_label_width, expected_inspector_width in sizes:
+                page.set_viewport_size({"width": width, "height": height})
+                layout = page.evaluate(
+                    """() => {
+                      const rect = selector => {
+                        const r = document.querySelector(selector).getBoundingClientRect();
+                        return {left:r.left,right:r.right,width:r.width,height:r.height};
+                      };
+                      const topbar = document.querySelector('.topbar');
+                      const firstRow = document.querySelector('.timeline-track-row');
+                      const firstCel = document.querySelector('.timeline-cel');
+                      return {
+                        topbar: rect('.topbar'), brand: rect('.brand'), project: rect('.project-title'),
+                        status: rect('#saveStatus'), actions: rect('.top-actions'),
+                        scrollWidth: topbar.scrollWidth, clientWidth: topbar.clientWidth,
+                        labelWidth: getComputedStyle(document.querySelector('.frames-strip')).getPropertyValue('--timeline-label-width').trim(),
+                        rowHeight: firstRow.getBoundingClientRect().height,
+                        celHeight: getComputedStyle(firstCel).height,
+                        inspectorWidth: Number(document.querySelector('#inspectorResizeHandle').getAttribute('aria-valuenow')),
+                        timelineHeight: Number(document.querySelector('#timelineResizeHandle').getAttribute('aria-valuenow')),
+                        logoWidth: getComputedStyle(document.querySelector('.brand-logo')).width,
+                        logoHeight: getComputedStyle(document.querySelector('.brand-logo')).height
+                      };
+                    }"""
+                )
+                self.assertAlmostEqual(layout["topbar"]["height"], 60, delta=1)
+                self.assertEqual(layout["labelWidth"], expected_label_width)
+                self.assertGreaterEqual(layout["rowHeight"], 42)
+                self.assertEqual(layout["celHeight"], "32px")
+                self.assertEqual(layout["inspectorWidth"], expected_inspector_width)
+                self.assertEqual(layout["timelineHeight"], 280)
+                self.assertLessEqual(layout["scrollWidth"], layout["clientWidth"] + 1)
+                self.assertLessEqual(layout["brand"]["right"], layout["project"]["left"])
+                self.assertLessEqual(layout["project"]["right"], layout["status"]["left"])
+                self.assertLessEqual(layout["status"]["right"], layout["actions"]["left"])
+                self.assertLessEqual(layout["actions"]["right"], layout["topbar"]["right"])
+                if width > 980:
+                    self.assertEqual(layout["logoWidth"], "38px")
+                    self.assertEqual(layout["logoHeight"], "29px")
+
+            page.locator("#exportMenu summary").click()
+            self.assertTrue(page.locator("#exportMenu").evaluate("el => el.open"))
+            self.assertTrue(page.locator("#exportSequenceBtn").is_visible())
+            self.assertTrue(page.locator("#exportVideoBtn").is_visible())
+            with page.expect_download(timeout=10000):
+                page.click("#exportFrameBtn")
+            self.assertFalse(page.locator("#exportMenu").evaluate("el => el.open"))
+        finally:
+            page.close()
 
     @staticmethod
     def _current_frame_index(page):
@@ -305,6 +379,7 @@ class BrowserSmokeTests(unittest.TestCase):
         page.wait_for_timeout(400)
         before = page.evaluate("window.__ANIMEFORGE_PERF__.snapshot()")
         with page.expect_download(timeout=20000) as download:
+            page.locator("#exportMenu summary").click()
             page.click("#exportSequenceBtn")
         archive_path = Path(download.value.path())
         with zipfile.ZipFile(archive_path) as archive:
@@ -352,6 +427,7 @@ class BrowserSmokeTests(unittest.TestCase):
               HTMLCanvasElement.prototype.toBlob = function(callback) { callback(null); };
             }"""
         )
+        page.locator("#exportMenu summary").click()
         page.click("#exportSequenceBtn")
         page.wait_for_function(
             "!document.querySelector('#exportSequenceBtn').disabled && document.querySelector('#exportSequenceBtn').textContent === 'PNG sequence'",
@@ -380,6 +456,7 @@ class BrowserSmokeTests(unittest.TestCase):
                 page.click("#importReferenceBtn")
             chooser.value.set_files(str(ref))
             page.wait_for_selector(".reference-row", state="visible")
+        page.locator("#exportMenu summary").click()
         with page.expect_download(timeout=8000) as png:
             page.click("#exportFrameBtn")
         self.assertTrue(png.value.suggested_filename.endswith(".png"))
@@ -402,6 +479,7 @@ class BrowserSmokeTests(unittest.TestCase):
             page.mouse.move(box["x"] + 40 + i * 20, box["y"] + 40 + i * 10)
         page.mouse.up()
         page.click("#addFrameBtn")
+        page.locator("#exportMenu summary").click()
         with page.expect_download(timeout=20000) as video:
             page.click("#exportVideoBtn")
         path = Path(video.value.path())
@@ -449,6 +527,127 @@ class BrowserSmokeTests(unittest.TestCase):
         finally:
             page.close()
 
+    def test_inspector_resizes_by_pointer_and_keyboard_and_remembers_width(self):
+        page = self._open()
+        try:
+            handle = page.locator("#inspectorResizeHandle")
+            self.assertTrue(handle.is_visible())
+            start = int(handle.get_attribute("aria-valuenow"))
+            frame_label = page.locator("#currentFrameLabel").inner_text()
+            bounds = handle.bounding_box()
+            center_x = bounds["x"] + bounds["width"] / 2
+            center_y = bounds["y"] + bounds["height"] / 2
+            page.mouse.move(center_x, center_y)
+            page.mouse.down()
+            page.mouse.move(center_x - 48, center_y, steps=4)
+            page.mouse.up()
+
+            resized = int(handle.get_attribute("aria-valuenow"))
+            self.assertEqual(resized, start + 48)
+            self.assertAlmostEqual(page.locator("#inspector").bounding_box()["width"], resized, delta=1)
+            self.assertEqual(
+                page.evaluate("localStorage.getItem('animeforge.studio.inspector-width.v1')"),
+                str(resized),
+            )
+
+            page.reload()
+            page.wait_for_selector("#inspectorResizeHandle")
+            handle = page.locator("#inspectorResizeHandle")
+            self.assertEqual(int(handle.get_attribute("aria-valuenow")), resized)
+            handle.focus()
+            page.keyboard.press("ArrowLeft")
+            self.assertEqual(int(handle.get_attribute("aria-valuenow")), resized + 12)
+            page.keyboard.press("ArrowRight")
+            self.assertEqual(int(handle.get_attribute("aria-valuenow")), resized)
+            self.assertEqual(page.locator("#currentFrameLabel").inner_text(), frame_label)
+            page.keyboard.press("End")
+            self.assertEqual(handle.get_attribute("aria-valuenow"), handle.get_attribute("aria-valuemax"))
+            page.keyboard.press("Home")
+            self.assertEqual(handle.get_attribute("aria-valuenow"), handle.get_attribute("aria-valuemin"))
+            self.assertEqual(handle.get_attribute("aria-valuetext"), "220 pixels")
+        finally:
+            page.close()
+
+    def test_mobile_inspector_keeps_drawer_and_hides_desktop_resize_handle(self):
+        page = self._open(width=600, height=800)
+        try:
+            self.assertFalse(page.locator("#inspectorResizeHandle").is_visible())
+            self.assertTrue(page.locator("#toggleInspectorBtn").is_visible())
+            page.click("#toggleInspectorBtn")
+            self.assertTrue(page.locator("#inspector").is_visible())
+            self.assertTrue(page.locator("#inspector").evaluate("el => el.classList.contains('mobile-open')"))
+            self.assertFalse(page.locator("#inspectorResizeHandle").is_visible())
+        finally:
+            page.close()
+
+
+    def test_inspector_tabs_support_arrow_home_end_keyboard_navigation(self):
+        page = self._open()
+        try:
+            draw = page.locator("#inspectorTabDraw")
+            layers = page.locator("#inspectorTabLayers")
+            scene = page.locator("#inspectorTabScene")
+
+            page.locator("#nextFrameBtn").click()
+            frame_before_tabs = page.locator("#currentFrameLabel").inner_text()
+
+            draw.focus()
+            page.keyboard.press("ArrowRight")
+            self.assertEqual(page.locator("#currentFrameLabel").inner_text(), frame_before_tabs)
+            self.assertEqual(layers.get_attribute("aria-selected"), "true")
+            self.assertEqual(layers.evaluate("(el) => el.tabIndex"), 0)
+            self.assertTrue(page.locator("#tabLayers").evaluate("(el) => el.classList.contains('active')"))
+            self.assertEqual(page.evaluate("document.activeElement.id"), "inspectorTabLayers")
+
+            page.keyboard.press("End")
+            self.assertEqual(scene.get_attribute("aria-selected"), "true")
+            self.assertEqual(page.evaluate("document.activeElement.id"), "inspectorTabScene")
+
+            page.keyboard.press("Home")
+            self.assertEqual(draw.get_attribute("aria-selected"), "true")
+            self.assertEqual(page.evaluate("document.activeElement.id"), "inspectorTabDraw")
+
+            page.keyboard.press("ArrowLeft")
+            self.assertEqual(scene.get_attribute("aria-selected"), "true")
+            self.assertEqual(page.evaluate("document.activeElement.id"), "inspectorTabScene")
+            self.assertEqual(
+                page.locator("#currentFrameLabel").inner_text(),
+                frame_before_tabs,
+                "Inspector tab navigation must not trigger global timeline frame shortcuts",
+            )
+        finally:
+            page.close()
+
+    def test_toolbar_tools_have_keyboard_focus_help_and_expose_active_state(self):
+        page = self._open()
+        try:
+            pencil = page.locator('.tool[data-tool="pencil"]')
+            eraser = page.locator('.tool[data-tool="eraser"]')
+            eraser.click()
+            self.assertEqual(eraser.get_attribute("aria-pressed"), "true")
+            self.assertEqual(pencil.get_attribute("aria-pressed"), "false")
+
+            page.locator("#projectName").focus()
+            for _ in range(6):
+                page.keyboard.press("Tab")
+            self.assertEqual(
+                page.evaluate("document.activeElement.dataset.tool"),
+                "pencil",
+                "keyboard tab order should reach the first drawing tool after the project actions",
+            )
+            self.assertTrue(pencil.evaluate("(el) => el.matches(':focus-visible')"))
+            self.assertEqual(
+                pencil.locator(".tip").evaluate("(el) => getComputedStyle(el).display"),
+                "block",
+                "tool shortcut help should appear when the tool receives keyboard focus",
+            )
+            self.assertEqual(
+                pencil.evaluate("(el) => getComputedStyle(el).outlineStyle"),
+                "solid",
+                "keyboard focus should have a visible outline",
+            )
+        finally:
+            page.close()
 
 if __name__ == "__main__":
     unittest.main()
