@@ -15,6 +15,7 @@ button{border:1px solid var(--line);border-radius:8px;background:var(--panel2);c
 button:hover{background:var(--panel3);border-color:#3d4f68}
 button:active{transform:translateY(1px)}
 button:disabled{opacity:.36;cursor:not-allowed;transform:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent2);outline-offset:2px;box-shadow:0 0 0 4px rgba(82,226,190,.16)}
 svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
 .primary{background:linear-gradient(135deg,#5fe6c4,#38c4a2);border-color:transparent;color:#06211b;font-weight:700;box-shadow:0 4px 14px rgba(82,226,190,.24)}
 .primary:hover{background:linear-gradient(135deg,#7ef0d3,#4fd4b3);color:#06211b}
@@ -30,7 +31,7 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
 .project-title{min-width:130px;max-width:240px;display:flex;align-items:center}
 .project-title input{min-width:0;width:100%;background:transparent;border:1px solid transparent;border-radius:7px;color:var(--text);padding:6px 8px;font-weight:650;font-size:13px}
 .project-title input:hover{background:rgba(255,255,255,.03)}
-.project-title input:focus{outline:none;border-color:#446078;background:var(--panel2)}
+.project-title input:focus{outline:2px solid var(--accent2);outline-offset:1px;border-color:#446078;background:var(--panel2)}
 .status{font-size:11px;color:var(--muted);white-space:nowrap;display:inline-flex;align-items:center}
 .status:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:7px;box-shadow:0 0 8px rgba(82,226,190,.45)}
 .status.unsaved:before{background:var(--orange);box-shadow:0 0 8px rgba(244,183,104,.45)}
@@ -43,9 +44,11 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
 .tool{width:40px;height:40px;padding:0;border-radius:10px;border:1px solid transparent;background:transparent;color:#98a6b9;position:relative}
 .tool svg.ico{width:18px;height:18px}
 .tool:hover{background:var(--panel2);color:var(--text);border-color:var(--line)}
+.tool:focus-visible .tip{display:block}
 .tool.active{background:var(--accent-soft);border-color:rgba(82,226,190,.45);color:var(--accent);box-shadow:0 4px 12px rgba(82,226,190,.12)}
 .tool .tip{display:none;position:absolute;left:48px;top:6px;background:#0a0e14;border:1px solid #334256;border-radius:7px;padding:5px 9px;font-size:11px;font-weight:500;color:var(--text);z-index:25;white-space:nowrap;box-shadow:var(--shadow)}
 .tool:hover .tip{display:block}
+.tool .tip{pointer-events:none}
 .tool-sep{height:1px;width:24px;background:var(--line);margin:4px 0}
 .tool-bottom{margin-top:auto;font-size:9px;color:#58677c;font-weight:700}
 .center{min-width:0;min-height:0;display:grid;grid-template-rows:42px minmax(0,1fr)}
@@ -153,6 +156,7 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
 .kbd{font-size:9px;padding:1px 5px;border:1px solid #415166;border-radius:4px;color:#aebccf;background:#161f2b}
 .hidden{display:none!important}
 @media(max-width:980px){.workspace{grid-template-columns:50px minmax(300px,1fr) 232px}.ai-chip,.scrubber-wrap{display:none}.top-actions .optional{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 @media(max-width:720px){.app{grid-template-rows:52px minmax(0,1fr) 176px}.brand small,.status,.divider-v{display:none}.topbar{padding:0 9px;gap:8px}.brand{font-size:12px}.top-actions{gap:4px}.top-actions button{padding:6px 7px;font-size:10px}.project-title{max-width:120px}.workspace{grid-template-columns:46px minmax(0,1fr);position:relative}.inspector{display:none}.inspector.mobile-open{display:flex;position:absolute;right:0;top:0;bottom:0;width:min(300px,calc(100vw - 52px));z-index:35;box-shadow:0 12px 38px #000b;border-left:1px solid var(--line)}#toggleInspectorBtn{display:inline-flex;padding:5px 8px;font-size:10px}.stage-area{padding:10px}.stagebar{padding:0 8px;gap:6px}.stage-meta{font-size:9px}.timeline{grid-template-rows:40px 1fr 22px}.timeline-head{padding:0 7px;gap:4px}.timeline-head button{font-size:10px;padding:4px 6px}#frameSelectionHint,.timeline-foot .shortcut-help{display:none}.timeline-foot{justify-content:flex-end}.timeline-foot .batch-action{font-size:8px;padding:3px 5px}.frame-card{flex-basis:86px}.frame-card canvas{width:74px;height:42px}}
 </style>
 </head>
@@ -178,17 +182,17 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
   </header>
   <main class="workspace">
     <aside class="toolbar" aria-label="Drawing tools">
-      <button class="tool active" data-tool="pencil" aria-label="Pencil (B)"><svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span class="tip">Brush · B</span></button>
-      <button class="tool" data-tool="eraser" aria-label="Eraser (E)"><svg class="ico" viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg><span class="tip">Eraser · E</span></button>
-      <button class="tool" data-tool="select" aria-label="Select and move (V)"><svg class="ico" viewBox="0 0 24 24"><path d="m4 4 7 16 2.5-6.5L20 11Z"/></svg><span class="tip">Select · V</span></button>
-      <button class="tool" data-tool="lasso" aria-label="Lasso select (L)"><svg class="ico" viewBox="0 0 24 24"><path d="M7 22a5 5 0 0 1-2-4"/><path d="M3.3 14A6.8 6.8 0 0 1 2 10c0-4.4 4.5-8 10-8s10 3.6 10 8-4.5 8-10 8a12 12 0 0 1-5-1"/><circle cx="7" cy="18" r="2"/></svg><span class="tip">Lasso · L</span></button>
-      <button class="tool" data-tool="eyedropper" aria-label="Eyedropper (I)"><svg class="ico" viewBox="0 0 24 24"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3Z"/></svg><span class="tip">Eyedropper · I</span></button>
-      <button class="tool" data-tool="pan" aria-label="Pan canvas (H)"><svg class="ico" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-5.9-2.4L3.3 16a2 2 0 0 1 2.8-2.8L8 15"/></svg><span class="tip">Pan · H</span></button>
-      <button class="tool" data-tool="reference" aria-label="Move reference image (R)"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><span class="tip">Reference · R</span></button>
+      <button class="tool active" data-tool="pencil" aria-label="Pencil (B)" aria-pressed="true"><svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span class="tip">Brush · B</span></button>
+      <button class="tool" data-tool="eraser" aria-label="Eraser (E)" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg><span class="tip">Eraser · E</span></button>
+      <button class="tool" data-tool="select" aria-label="Select and move (V)" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path d="m4 4 7 16 2.5-6.5L20 11Z"/></svg><span class="tip">Select · V</span></button>
+      <button class="tool" data-tool="lasso" aria-label="Lasso select (L)" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path d="M7 22a5 5 0 0 1-2-4"/><path d="M3.3 14A6.8 6.8 0 0 1 2 10c0-4.4 4.5-8 10-8s10 3.6 10 8-4.5 8-10 8a12 12 0 0 1-5-1"/><circle cx="7" cy="18" r="2"/></svg><span class="tip">Lasso · L</span></button>
+      <button class="tool" data-tool="eyedropper" aria-label="Eyedropper (I)" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3Z"/></svg><span class="tip">Eyedropper · I</span></button>
+      <button class="tool" data-tool="pan" aria-label="Pan canvas (H)" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-5.9-2.4L3.3 16a2 2 0 0 1 2.8-2.8L8 15"/></svg><span class="tip">Pan · H</span></button>
+      <button class="tool" data-tool="reference" aria-label="Move reference image (R)" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><span class="tip">Reference · R</span></button>
       <div class="tool-sep"></div>
-      <button class="tool" data-tool="line" aria-label="Line tool"><svg class="ico" viewBox="0 0 24 24"><path d="M5 19 19 5"/><circle cx="5" cy="19" r="1.5"/><circle cx="19" cy="5" r="1.5"/></svg><span class="tip">Line (Shift snap)</span></button>
-      <button class="tool" data-tool="rectangle" aria-label="Rectangle tool"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/></svg><span class="tip">Rectangle (Shift square)</span></button>
-      <button class="tool" data-tool="ellipse" aria-label="Ellipse tool"><svg class="ico" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8" ry="6"/></svg><span class="tip">Ellipse (Shift circle)</span></button>
+      <button class="tool" data-tool="line" aria-label="Line tool" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path d="M5 19 19 5"/><circle cx="5" cy="19" r="1.5"/><circle cx="19" cy="5" r="1.5"/></svg><span class="tip">Line (Shift snap)</span></button>
+      <button class="tool" data-tool="rectangle" aria-label="Rectangle tool" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/></svg><span class="tip">Rectangle (Shift square)</span></button>
+      <button class="tool" data-tool="ellipse" aria-label="Ellipse tool" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8" ry="6"/></svg><span class="tip">Ellipse (Shift circle)</span></button>
       <div class="tool-sep"></div>
       <button id="undoBtn" class="tool" aria-label="Undo (Ctrl+Z)"><svg class="ico" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span class="tip">Undo · Ctrl+Z</span></button>
       <button id="redoBtn" class="tool" aria-label="Redo (Ctrl+Y)"><svg class="ico" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg><span class="tip">Redo · Ctrl+Y</span></button>
@@ -214,12 +218,12 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
     <aside id="inspector" class="inspector">
       <div class="panel-heading">Inspector <small id="toolName">Pencil</small></div>
       <div class="inspector-tabs" role="tablist" aria-label="Inspector sections">
-        <button type="button" class="inspector-tab active" data-tab="draw" role="tab" aria-selected="true">Draw</button>
-        <button type="button" class="inspector-tab" data-tab="layers" role="tab" aria-selected="false">Layers</button>
-        <button type="button" class="inspector-tab" data-tab="scene" role="tab" aria-selected="false">Scene</button>
+        <button type="button" id="inspectorTabDraw" class="inspector-tab active" data-tab="draw" role="tab" aria-selected="true" aria-controls="tabDraw" tabindex="0">Draw</button>
+        <button type="button" id="inspectorTabLayers" class="inspector-tab" data-tab="layers" role="tab" aria-selected="false" aria-controls="tabLayers" tabindex="-1">Layers</button>
+        <button type="button" id="inspectorTabScene" class="inspector-tab" data-tab="scene" role="tab" aria-selected="false" aria-controls="tabScene" tabindex="-1">Scene</button>
       </div>
       <div class="inspector-body">
-        <div id="tabDraw" class="tab-panel active">
+        <div id="tabDraw" class="tab-panel active" role="tabpanel" aria-labelledby="inspectorTabDraw" tabindex="0">
           <div class="section">
             <div class="section-title">Brush</div>
             <div class="brush-preview-wrap"><canvas id="brushPreviewCanvas" width="234" height="48" aria-label="Live brush preview"></canvas></div>
@@ -250,7 +254,7 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
             <div class="layer-controls"><button id="recolorSelBtn" class="small-action">Apply colour</button><button id="resizeSelStrokeBtn" class="small-action">Apply size</button></div>
           </div>
         </div>
-        <div id="tabLayers" class="tab-panel">
+        <div id="tabLayers" class="tab-panel" role="tabpanel" aria-labelledby="inspectorTabLayers" tabindex="0">
           <div class="section">
             <div class="section-title">Layers <button id="addLayerBtn" class="small-action">＋ Layer</button></div>
             <div class="layer-controls"><button id="addGroupBtn" class="small-action">＋ Group</button><button id="duplicateLayerBtn" class="small-action">Duplicate</button><button id="mergeLayerBtn" class="small-action">Merge</button></div>
@@ -258,7 +262,7 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
             <div class="field" style="margin-top:11px"><label for="layerOpacity">Opacity</label><input id="layerOpacity" type="range" min="5" max="100" value="100"><output id="opacityOutput">100%</output></div>
           </div>
         </div>
-        <div id="tabScene" class="tab-panel">
+        <div id="tabScene" class="tab-panel" role="tabpanel" aria-labelledby="inspectorTabScene" tabindex="0">
           <div class="section">
             <div class="section-title">Frame &amp; Stage</div>
             <div class="layer-controls"><button id="moveFrameLeftBtn" class="small-action">← Earlier</button><button id="moveFrameRightBtn" class="small-action">Later →</button></div>
@@ -490,20 +494,41 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
   function confirmDialog(title,text,action="Continue"){ $("modalTitle").textContent=title;$("modalText").textContent=text;$("modalConfirm").textContent=action;$("confirmModal").classList.add("open");return new Promise(resolve=>{modalResolve=resolve;}); }
   $("modalCancel").onclick=()=>{$("confirmModal").classList.remove("open");modalResolve?.(false);};
   $("modalConfirm").onclick=()=>{$("confirmModal").classList.remove("open");modalResolve?.(true);};
+  const inspectorTabs=[...document.querySelectorAll(".inspector-tab")];
   function setInspectorTab(tab){
+    if(!inspectorTabs.some(btn=>btn.dataset.tab===tab))return;
     activeInspectorTab=tab;
-    document.querySelectorAll(".inspector-tab").forEach(btn=>{
+    inspectorTabs.forEach(btn=>{
       const on=btn.dataset.tab===tab;
       btn.classList.toggle("active",on);
       btn.setAttribute("aria-selected",String(on));
+      btn.tabIndex=on?0:-1;
     });
     const map={draw:"tabDraw",layers:"tabLayers",scene:"tabScene"};
     Object.entries(map).forEach(([k,id])=>{if($(id))$(id).classList.toggle("active",k===tab);});
   }
-  document.querySelectorAll(".inspector-tab").forEach(btn=>btn.addEventListener("click",()=>setInspectorTab(btn.dataset.tab)));
+  inspectorTabs.forEach((btn,index)=>{
+    btn.addEventListener("click",()=>setInspectorTab(btn.dataset.tab));
+    btn.addEventListener("keydown",event=>{
+      let next=-1;
+      if(event.key==="ArrowRight")next=(index+1)%inspectorTabs.length;
+      else if(event.key==="ArrowLeft")next=(index-1+inspectorTabs.length)%inspectorTabs.length;
+      else if(event.key==="Home")next=0;
+      else if(event.key==="End")next=inspectorTabs.length-1;
+      if(next<0)return;
+      event.preventDefault();
+      const target=inspectorTabs[next];
+      setInspectorTab(target.dataset.tab);
+      target.focus();
+    });
+  });
   function setTool(tool){
     activeTool=tool;
-    document.querySelectorAll(".tool[data-tool]").forEach(b=>b.classList.toggle("active",b.dataset.tool===tool));
+    document.querySelectorAll(".tool[data-tool]").forEach(b=>{
+      const active=b.dataset.tool===tool;
+      b.classList.toggle("active",active);
+      b.setAttribute("aria-pressed",String(active));
+    });
     $("toolName").textContent=({pencil:"Brush",eraser:"Eraser",select:"Select",lasso:"Lasso",eyedropper:"Eyedropper",pan:"Pan",line:"Line",rectangle:"Rectangle",ellipse:"Ellipse",reference:"Reference"})[tool]||tool;
     $("canvasWrap").classList.toggle("pan-ready",tool==="pan");
     stage.style.cursor=tool==="pan"?"grab":tool==="eraser"?"cell":(tool==="select"||tool==="reference")?"move":"crosshair";
