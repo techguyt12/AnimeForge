@@ -3,7 +3,7 @@
 ## Unreleased — Studio keyboard accessibility
 
 - Added visible keyboard-focus outlines and made drawing-tool shortcut hints appear when reached by keyboard.
-- Inspector tabs now support Left/Right arrows, Home and End with a single tab stop and correctly linked tab panels.
+- Inspector tabs now support Left/Right arrows, Home and End with a single tab stop and correctly linked tab panels; handled keys no longer bubble into timeline shortcuts.
 - Exposed the selected drawing tool through an accessible pressed state.
 - Respects reduced-motion preferences for interface transitions.
 
