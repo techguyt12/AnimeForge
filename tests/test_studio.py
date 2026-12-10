@@ -28,6 +28,19 @@ class DrawingStudioTests(unittest.TestCase):
         self.assertIn('function finishSelection()', source)
         self.assertIn('frame.duration||1', source)
 
+    def test_animeforge_brand_mark_is_packaged_and_used_by_studio(self):
+        studio = studio_directory()
+        mark = studio / "assets" / "animeforge-mark.svg"
+        self.assertTrue(mark.is_file(), "AnimeForge mark must ship with the Studio package")
+        svg = mark.read_text(encoding="utf-8")
+        self.assertIn("<svg", svg)
+        self.assertIn("linearGradient", svg)
+        html = (studio / "index.html").read_text(encoding="utf-8")
+        self.assertIn('src="assets/animeforge-mark.svg"', html)
+        self.assertIn('class="brand-wordmark"', html)
+        self.assertIn("<span>Anime</span><span>Forge</span>", html)
+        self.assertIn("2D Animation Studio", html)
+
     def test_first_doodle_example_uses_supported_document_shape(self):
         import json
         root = Path(__file__).resolve().parents[1]
