@@ -21,7 +21,7 @@ The AI ambition is not to return only a finished video: it should produce an edi
 - Logical layer groups with create, rename, collapse, visibility and per-layer group assignment.
 - Layer reordering and duplication across all animation frames, preserving the shared layer order.
 - Merge down for compatible layers: normal blend, 100% opacity and no eraser strokes. Unsafe merges are blocked to avoid changing the artwork.
-- Frame-by-frame timeline: add, duplicate, delete, select, set exposure/hold duration and reorder by drag-and-drop, `Alt+Left` / `Alt+Right` or the Frame properties Earlier / Later buttons. Shift-click selects a range; Ctrl/⌘-click toggles frames. Duplicate, reorder, delete, clear the active layer or set the hold across selected frames as one undoable edit.
+- Frame-by-frame timeline: add, duplicate, delete, select, set exposure/hold duration and reorder by drag-and-drop, `Alt+Left` / `Alt+Right` or the Frame properties Earlier / Later buttons. Shift-click selects a range; Ctrl/⌘-click toggles frames. Arrow keys, scrubber, cel strip and Previous/Next navigation select one frame and clear multi-selection. Playback follows the active frame and keeps selection on the playing frame. Hold edits apply to the active frame or all selected frames; the field label shows the selected count. Duplicate, group-reorder, delete, clear the active layer and multi-frame hold edits are one undoable edit.
 - Onion skin, playback, undo/redo, local autosave/recovery and editable JSON project import/export.
 - Browser WebM export, PNG-sequence ZIP export with per-frame hold/FPS manifest, responsive Properties drawer and local-only HTTP server binding.
 - Non-destructive reference-image import for PNG, JPEG and WebP; references can be moved on-canvas, positioned numerically, resized, opacity-adjusted, flipped, hidden, locked and removed. Up to 8 compressed reference images are stored inside the project, with an aggregate 8-million-source-pixel cap; they render behind drawings and are not included in exports.
@@ -29,6 +29,7 @@ The AI ambition is not to return only a finished video: it should produce an edi
 - Browser recovery now records project identity and save time; oversized drafts retain the previous backup and warn clearly when it may be older or belong to another project.
 - Bounded 24 MiB LRU raster cache for clean vector layers; unchanged layers are rasterised once and reused by canvas preview, onion skin and frame thumbnails.
 - Cache invalidation on drawing edits, transforms, layer merge/delete and project replacement.
+- PNG-sequence export renders a project snapshot through temporary canvases without reading, replacing or evicting the live Studio layer cache; failure cleanup restores the export control and releases the canvases.
 - Live render-time indicator and a console diagnostics snapshot at `window.__ANIMEFORGE_PERF__.snapshot()` (includes layer and thumbnail cache metrics).
 - `OffscreenCanvas` layer buffers where supported, with an HTML canvas fallback.
 - Deterministic StickMotion procedural animation engine, SVG renderer, CLI and optional MP4 generation. Walk and run actions expose travel easing and gait-phase controls.
@@ -80,6 +81,8 @@ The policy change applies only to the current PowerShell process.
 | Guide grid / Symmetry / Onion skin | `Grid` (Off / Thirds / 48px) · `Symmetry` (Off / Vertical / Horizontal) · `Onion` (tinted prev/next) |
 | Constrain line / shape | Hold `Shift` while drawing Line (45° snap), Rectangle (square), or Ellipse (circle) |
 | Timeline scrubber & loop | Scrub slider and `Loop` / `Once` toggle in timeline header |
+| Frame selection | Shift-click range; Ctrl/⌘-click toggle; ordinary frame navigation selects only its destination |
+| Frame hold | Sets the active frame's exposure, or every selected frame's exposure |
 | Select / Move | `V` |
 | Lasso select | `L`, then drag a polygon around strokes |
 | Add/remove from selection | `Shift` + click |

@@ -12,8 +12,8 @@ Manual editing is the foundation. AI is an optional director operating on the sa
 - The studio owns a versioned vector-stroke document (`animeforge.drawing-project`, version 1).
 - Drawing strokes are smoothed at render time; optional point pressure is recorded for stylus input.
 - Per-frame `duration` is the exposure length in frames at project FPS and is used by playback and WebM export.
-- PNG-sequence export renders a stable project snapshot into a ZIP of full-size frames plus `animeforge-sequence.json`, preserving FPS and per-frame exposure metadata. Reference guides remain excluded, matching other artwork exports.
-- Timeline frame selection supports ranges and Ctrl/⌘ toggling. Duplicate, group-reorder, delete, clear-layer and hold-duration batch operations are recorded as one project-wide undo step. Layer order is shared across frames; independent per-layer track controls remain future work.
+- PNG-sequence export renders a stable project snapshot into a ZIP of full-size frames plus `animeforge-sequence.json`, preserving FPS and per-frame exposure metadata. A separate temporary-canvas path renders snapshot strokes without reading or evicting the live Studio layer bitmap cache; export cleanup releases canvas and blob references on failure. Reference guides remain excluded, matching other artwork exports.
+- Timeline frame selection supports ranges and Ctrl/⌘ toggling. Arrow keys, scrubber, cel strip and Previous/Next navigation collapse selection to the destination frame. Playback selects only the frame being shown. Hold edits target the active frame or the explicit multi-selection. Duplicate, group-reorder, delete, clear-layer and multi-frame hold operations are recorded as one project-wide undo step. Layer order is shared across frames; independent per-layer track controls remain future work.
 - The Layers inspector exposes the selected layer as a compact cel strip across project frames. Cells report whether that layer has strokes and navigate directly to the corresponding frame; a full simultaneous track grid remains future work.
 - Selection supports lasso and multi-selection, move/resize, copy/paste and duplicate/delete on the active layer.
 - Local draft recovery is stored in browser `localStorage`, with an explicit recovery prompt. It is not cloud sync and is not a durable backup.
@@ -66,3 +66,4 @@ Manual editing is the foundation. AI is an optional director operating on the sa
 - Undo/redo and document replacement clear the cache to avoid retaining references to stale layer objects.
 - `OffscreenCanvas` is used for cache surfaces when available; HTML canvas is the compatibility fallback. Rendering is still performed on the main thread in this release. Moving work to a worker is a separate future step.
 - `window.__ANIMEFORGE_PERF__.snapshot()` exposes current render time, average/max render time, cache hits/misses/evictions and memory budget use for local diagnostics.
+- Playwright regression tests assert computed CSS for layer groups and rows, frame-selection/navigation behavior, batch-edit undo boundaries, PNG ZIP integrity and frame pixels, manifest timing, cache isolation and failure cleanup.

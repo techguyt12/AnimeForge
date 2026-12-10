@@ -93,7 +93,7 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
 .field select{max-width:128px;background:var(--panel2);border:1px solid var(--line);border-radius:7px;color:var(--text);padding:5px 7px;font-size:11px}
 .field output{color:var(--accent2);font-variant-numeric:tabular-nums;min-width:34px;text-align:right;font-weight:600}
 .layer-list{display:flex;flex-direction:column;gap:5px} .active-layer-track{margin-top:4px;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);min-width:0} .active-layer-track-label{font-size:10px;color:var(--muted);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .cel-track{display:flex;gap:3px;overflow-x:auto;padding:2px 1px 5px;scrollbar-width:thin} .cel-cell{flex:0 0 20px;height:20px;padding:0;border:1px solid #3a4b60;border-radius:4px;background:#111923;color:#8091a7;font-size:11px;line-height:16px} .cel-cell.has-art{background:#203e3a;border-color:#467b70;color:#64ddbc} .cel-cell.active{outline:2px solid var(--accent);outline-offset:1px;color:#fff}
-.layer-group{.layer-group{display:flex;align-items:center;gap:6px;padding:6px 7px;border:1px solid #354457;background:var(--panel2);border-radius:8px;font-size:11px;font-weight:600;color:#dce6f2}
+.layer-group{display:flex;align-items:center;gap:6px;padding:6px 7px;border:1px solid #354457;background:var(--panel2);border-radius:8px;font-size:11px;font-weight:600;color:#dce6f2}
 .layer-group button{padding:2px 5px;border:0;background:transparent;color:#b7c4d2}
 .layer-group .group-name{flex:1;overflow:hidden;text-overflow:ellipsis;text-align:left}
 .layer-row{display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:7px;border-radius:9px;border:1px solid transparent;background:var(--panel2);font-size:11px;transition:border-color .14s,background .14s}
@@ -264,7 +264,7 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
             <div class="layer-controls"><button id="moveFrameLeftBtn" class="small-action">← Earlier</button><button id="moveFrameRightBtn" class="small-action">Later →</button></div>
             <div class="field"><label>Frame</label><output id="currentFrameLabel">1 / 1</output></div>
             <div class="field"><label>Duration</label><output id="durationLabel">0:00</output></div>
-            <div class="field"><label for="frameExposure">Hold</label><input id="frameExposure" type="number" min="1" max="48" step="1" value="1" style="width:66px;background:var(--panel2);border:1px solid var(--line);border-radius:7px;color:var(--text);padding:4px 6px"><output>frames</output></div>
+            <div class="field"><label id="frameHoldLabel" for="frameExposure">Hold</label><input id="frameExposure" title="Applies to the selected frame or frames" type="number" min="1" max="48" step="1" value="1" style="width:66px;background:var(--panel2);border:1px solid var(--line);border-radius:7px;color:var(--text);padding:4px 6px"><output>frames</output></div>
             <div class="field"><label for="fpsSelect">Frame rate</label><select id="fpsSelect"><option>6</option><option selected>12</option><option>15</option><option>24</option><option>30</option></select></div>
             <div class="field"><label for="canvasBackground">Paper colour</label><input id="canvasBackground" type="color" value="#ffffff"></div>
           </div>
@@ -761,6 +761,7 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
   function thumbForFrame(frameIndex,canvas){const frame=project.frames[frameIndex];if(!frame)return;const bitmap=getFrameThumbnail(frame);const ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);}
   function ensureFrameThumbObserver(){if(frameThumbObserver||typeof IntersectionObserver==="undefined")return;frameThumbObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;const canvas=entry.target;if(!canvas.isConnected){frameThumbObserver.unobserve(canvas);continue;}const index=Number(canvas.dataset.frameIndex);thumbForFrame(index,canvas);canvas.dataset.rendered="true";frameThumbObserver.unobserve(canvas);}},{root:$("framesStrip"),rootMargin:"180px 240px",threshold:0.01});}
   function renderFramesStrip(){
+    normalizeFrameSelection();
     const strip=$("framesStrip");
     if(frameThumbObserver)frameThumbObserver.disconnect();
     strip.innerHTML="";
@@ -772,7 +773,7 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
       card.title=`Frame ${i+1} · Shift-click for a range · Ctrl/⌘-click to toggle`;
       card.setAttribute("aria-label",`Frame ${i+1}${selectedFrameIndices.has(i)?", selected":""}`);
       card.setAttribute("aria-pressed",String(selectedFrameIndices.has(i)));
-      card.draggable=true;
+      card.draggable=!playing;
       card.dataset.frameIndex=String(i);
       const thumb=document.createElement("canvas");thumb.width=FRAME_THUMB_WIDTH;thumb.height=FRAME_THUMB_HEIGHT;thumb.dataset.frameIndex=String(i);
       const num=document.createElement("div");num.className="frame-num";
@@ -797,22 +798,55 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
     $("deleteSelectedFramesBtn").disabled=selectedCount===0;$("clearLayerSelectedFramesBtn").disabled=![...selectedFrameIndices].some(index=>project.frames[index]?.layers.some(layer=>layer.id===selectedLayerId&&!layer.locked&&layer.strokes.length));
   }
 
-  function selectFrame(index){currentFrame=Math.max(0,Math.min(project.frames.length-1,index));selectedFrameIndices=new Set([currentFrame]);lastSelectedFrame=currentFrame;setSelection([]);renderAll();const selected=$("framesStrip").children[currentFrame];selected?.scrollIntoView({block:"nearest",inline:"nearest"});}
+  function normalizeFrameSelection(){
+    const length=project?.frames?.length||0;
+    if(!length){currentFrame=0;lastSelectedFrame=0;selectedFrameIndices=new Set();return[];}
+    currentFrame=Math.max(0,Math.min(length-1,Number.isInteger(currentFrame)?currentFrame:0));
+    const indices=[...selectedFrameIndices].filter(index=>Number.isInteger(index)&&index>=0&&index<length);
+    if(!indices.includes(currentFrame))indices.push(currentFrame);
+    selectedFrameIndices=new Set(indices.sort((a,b)=>a-b));
+    if(!selectedFrameIndices.has(lastSelectedFrame))lastSelectedFrame=currentFrame;
+    return [...selectedFrameIndices];
+  }
+  function selectedFramesForBatch(){return normalizeFrameSelection();}
+  function refreshFrameSelectionPresentation(previousFrame=currentFrame,refreshAll=false){
+    const cards=$("framesStrip").children;
+    const indices=refreshAll?Array.from({length:cards.length},(_,i)=>i):[...new Set([previousFrame,currentFrame])];
+    for(const index of indices){const card=cards[index];if(!card)continue;const selected=selectedFrameIndices.has(index);card.classList.toggle("selected",index===currentFrame);card.classList.toggle("multi-selected",selected);card.setAttribute("aria-pressed",String(selected));card.draggable=!playing;}
+    const cells=$("layerList").querySelector(".cel-track")?.children;
+    for(const index of [previousFrame,currentFrame]){const cell=cells?.[index];if(cell){cell.classList.toggle("active",index===currentFrame);cell.setAttribute("aria-current",index===currentFrame?"true":"false");}}
+    const total=project.frames.reduce((n,frame)=>n+(frame.duration||1),0),selectedCount=selectedFrameIndices.size;
+    $("timelineSummary").textContent=project.frames.length+" frame"+(project.frames.length===1?"":"s")+" · "+(total/project.fps).toFixed(2)+"s"+(selectedCount>1?" · "+selectedCount+" selected":"");
+    $("frameSelectionHint").textContent=selectedCount>1?selectedCount+" frames selected · holds apply to selection":"Click · Shift range · Ctrl/⌘ toggle";
+    $("duplicateSelectedFramesBtn").disabled=selectedCount===0||project.frames.length+selectedCount>MAX_FRAMES;
+    $("deleteSelectedFramesBtn").disabled=selectedCount===0;
+    const activeLayer=layerNow();$("clearLayerSelectedFramesBtn").disabled=!selectedFramesForBatch().some(index=>project.frames[index]?.layers.some(layer=>layer.id===activeLayer?.id&&!layer.locked&&layer.strokes.length));
+  }
+  function selectFrame(index){
+    if(playing)stopPlayback();
+    const requested=Number.isInteger(index)?index:currentFrame;currentFrame=Math.max(0,Math.min(project.frames.length-1,requested));selectedFrameIndices=new Set([currentFrame]);lastSelectedFrame=currentFrame;
+    setSelection([]);renderAll();$("framesStrip").children[currentFrame]?.scrollIntoView({block:"nearest",inline:"nearest"});
+  }
   function selectFrameCard(index,event){
+    if(playing)stopPlayback();
     if(!Number.isInteger(index)||index<0||index>=project.frames.length)return;
     if(event.shiftKey){
-      const start=Math.min(lastSelectedFrame,index),end=Math.max(lastSelectedFrame,index);
+      const anchor=selectedFrameIndices.has(lastSelectedFrame)?lastSelectedFrame:currentFrame;
+      const start=Math.min(anchor,index),end=Math.max(anchor,index);
       if(!event.ctrlKey&&!event.metaKey)selectedFrameIndices.clear();
       for(let i=start;i<=end;i++)selectedFrameIndices.add(i);
+      currentFrame=index;
     }else if(event.ctrlKey||event.metaKey){
-      if(selectedFrameIndices.has(index))selectedFrameIndices.delete(index);else selectedFrameIndices.add(index);
-      if(!selectedFrameIndices.size)selectedFrameIndices.add(index);
-      lastSelectedFrame=index;
-    }else{selectedFrameIndices=new Set([index]);lastSelectedFrame=index;}
-    currentFrame=index;setSelection([]);renderAll();
+      if(selectedFrameIndices.has(index)){
+        if(selectedFrameIndices.size>1){selectedFrameIndices.delete(index);if(currentFrame===index)currentFrame=[...selectedFrameIndices].sort((a,b)=>Math.abs(a-index)-Math.abs(b-index)||a-b)[0];}
+      }else{selectedFrameIndices.add(index);currentFrame=index;}
+      lastSelectedFrame=currentFrame;
+    }else{selectedFrameIndices=new Set([index]);currentFrame=index;lastSelectedFrame=index;}
+    normalizeFrameSelection();setSelection([]);renderAll();
     $("framesStrip").children[currentFrame]?.scrollIntoView({block:"nearest",inline:"nearest"});
   }
   function moveFrameGroup(indices,to){
+    if(playing)stopPlayback();
     const ordered=[...new Set(indices)].filter(i=>i>=0&&i<project.frames.length).sort((a,b)=>a-b);
     if(!ordered.length||!Number.isInteger(to)||to<0||to>=project.frames.length||ordered.includes(to))return false;
     snapshot();
@@ -831,14 +865,16 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
     setSelection([]);markDirty(false,false);renderAll();toast(`${moving.length} frames reordered`);return true;
   }
   function clearLayerOnSelectedFrames(){
-    const indices=[...selectedFrameIndices].filter(i=>i>=0&&i<project.frames.length);
+    if(playing)stopPlayback();
+    const indices=selectedFramesForBatch();
     const targets=indices.map(i=>project.frames[i].layers.find(layer=>layer.id===selectedLayerId)).filter(layer=>layer&&!layer.locked&&layer.strokes.length);
     if(!targets.length){toast("No unlocked artwork on the selected frames");return false;}
     snapshot();for(const layer of targets){layer.strokes=[];invalidateLayerBitmap(layer);}
     setSelection([]);markDirty(true);renderAll();toast(`Cleared active layer on ${targets.length} frame${targets.length===1?"":"s"}`);return true;
   }
   function duplicateSelectedFrames(){
-    const indices=[...selectedFrameIndices].sort((a,b)=>a-b);
+    if(playing)stopPlayback();
+    const indices=selectedFramesForBatch().sort((a,b)=>a-b);
     if(!indices.length)return false;
     if(project.frames.length+indices.length>MAX_FRAMES){toast("This project is limited to "+MAX_FRAMES+" frames in this version");return false;}
     snapshot();
@@ -846,12 +882,12 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
     const copies=indices.map(index=>clone(project.frames[index]));
     project.frames.splice(insertAt,0,...copies);
     selectedFrameIndices=new Set(copies.map((_,offset)=>insertAt+offset));
-    currentFrame=selectedFrameIndices.has(insertAt+indices.indexOf(currentFrame))?insertAt+indices.indexOf(currentFrame):insertAt;
-    if(currentFrame<insertAt||currentFrame>=insertAt+copies.length)currentFrame=insertAt;
+    currentFrame=insertAt+Math.max(0,indices.indexOf(currentFrame));
     lastSelectedFrame=currentFrame;setSelection([]);markDirty();renderAll();toast(`${copies.length} frame${copies.length===1?"":"s"} duplicated`);return true;
   }
   function deleteSelectedFrames(){
-    const indices=[...selectedFrameIndices].filter(i=>i>=0&&i<project.frames.length).sort((a,b)=>a-b);
+    if(playing)stopPlayback();
+    const indices=selectedFramesForBatch().sort((a,b)=>a-b);
     if(!indices.length)return false;
     snapshot();
     if(indices.length===project.frames.length){
@@ -867,7 +903,7 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
     }
     setSelection([]);markDirty();renderAll();toast(`${indices.length} frame${indices.length===1?"":"s"} deleted`);return true;
   }
-  
+
   function renderLayers(){
     const list=$("layerList");list.innerHTML="";
     const layers=project.frames[currentFrame].layers;
@@ -928,13 +964,13 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
     $("mergeLayerBtn").disabled=!selected||layers.findIndex(x=>x.id===selected.id)<=0;
   }
 
-  function renderMeta(){$("moveFrameLeftBtn").disabled=currentFrame<=0;$("moveFrameRightBtn").disabled=currentFrame>=project.frames.length-1;$("currentFrameLabel").textContent=`${currentFrame+1} / ${project.frames.length}`;const total=project.frames.reduce((n,f)=>n+(f.duration||1),0);const seconds=total/project.fps;$("durationLabel").textContent=`${Math.floor(seconds/60)}:${String(Math.floor(seconds%60)).padStart(2,"0")}`;$("canvasInfo").textContent=`${W} × ${H} · ${project.fps} FPS`;if(document.activeElement!==$("frameExposure"))$("frameExposure").value=String(project.frames[currentFrame].duration||1);const scrubber=$("frameScrubber");if(scrubber){scrubber.max=String(Math.max(0,project.frames.length-1));scrubber.value=String(currentFrame);scrubber.disabled=project.frames.length<2;}}
+  function renderMeta(){$("moveFrameLeftBtn").disabled=currentFrame<=0;$("moveFrameRightBtn").disabled=currentFrame>=project.frames.length-1;$("currentFrameLabel").textContent=`${currentFrame+1} / ${project.frames.length}`;const total=project.frames.reduce((n,f)=>n+(f.duration||1),0);const seconds=total/project.fps;$("durationLabel").textContent=`${Math.floor(seconds/60)}:${String(Math.floor(seconds%60)).padStart(2,"0")}`;$("canvasInfo").textContent=`${W} × ${H} · ${project.fps} FPS`;if(document.activeElement!==$("frameExposure"))$("frameExposure").value=String(project.frames[currentFrame].duration||1);$("frameHoldLabel").textContent=selectedFrameIndices.size>1?"Hold ("+selectedFrameIndices.size+" selected)":"Hold";const scrubber=$("frameScrubber");if(scrubber){scrubber.max=String(Math.max(0,project.frames.length-1));scrubber.value=String(currentFrame);scrubber.disabled=project.frames.length<2;}}
   function renderAll(){renderStage();renderFramesStrip();renderLayers();renderReferences();renderMeta();renderSwatches();renderBrushPreview();if(document.activeElement!==$("canvasBackground"))$("canvasBackground").value=project.canvas.background||"#ffffff";$("playBtn").textContent=playing?"Ⅱ Pause":"▶ Play";updateUndoButtons();}
-  function selectFrame(index){currentFrame=Math.max(0,Math.min(project.frames.length-1,index));setSelection([]);renderAll();const selected=$("framesStrip").children[currentFrame];selected?.scrollIntoView({block:"nearest",inline:"nearest"});}
-  function addFrame(duplicate=false){if(project.frames.length>=MAX_FRAMES){toast("This project is limited to "+MAX_FRAMES+" frames in this version");return false;}snapshot();const current=project.frames[currentFrame];let next;if(duplicate)next=clone(current);else next=emptyFrame(current.layers);project.frames.splice(currentFrame+1,0,next);currentFrame++;selectedFrameIndices=new Set([currentFrame]);lastSelectedFrame=currentFrame;setSelection([]);markDirty();renderAll();toast(duplicate?"Frame duplicated":"Blank frame added");return true;}
-  function moveFrame(from,to){if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=project.frames.length||to>=project.frames.length||from===to)return false;snapshot();const [frame]=project.frames.splice(from,1);project.frames.splice(to,0,frame);currentFrame=to;selectedFrameIndices=new Set([currentFrame]);lastSelectedFrame=currentFrame;setSelection([]);markDirty(false,false);renderAll();toast(`Frame moved to position ${to+1}`);return true;}
+
+  function addFrame(duplicate=false){if(playing)stopPlayback();normalizeFrameSelection();if(project.frames.length>=MAX_FRAMES){toast("This project is limited to "+MAX_FRAMES+" frames in this version");return false;}snapshot();const current=project.frames[currentFrame];let next;if(duplicate)next=clone(current);else next=emptyFrame(current.layers);project.frames.splice(currentFrame+1,0,next);currentFrame++;selectedFrameIndices=new Set([currentFrame]);lastSelectedFrame=currentFrame;setSelection([]);markDirty();renderAll();toast(duplicate?"Frame duplicated":"Blank frame added");return true;}
+  function moveFrame(from,to){if(playing)stopPlayback();normalizeFrameSelection();if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=project.frames.length||to>=project.frames.length||from===to)return false;snapshot();const [frame]=project.frames.splice(from,1);project.frames.splice(to,0,frame);currentFrame=to;selectedFrameIndices=new Set([currentFrame]);lastSelectedFrame=currentFrame;setSelection([]);markDirty(false,false);renderAll();toast(`Frame moved to position ${to+1}`);return true;}
   function clearActiveLayer(){const layer=layerNow();if(!layer){return;}if(layer.locked){toast("This layer is locked");return;}if(!layer.strokes.length){toast("Active layer is already empty");return;}snapshot();layer.strokes=[];invalidateLayerBitmap(layer);setSelection([]);markDirty();renderAll();toast(`Cleared "${layer.name}" on frame ${currentFrame+1}`);}
-  function deleteFrame(){if(project.frames.length===1){snapshot();for(const layer of project.frames[0].layers)invalidateLayerBitmap(layer);project.frames[0]=emptyFrame(project.frames[0].layers);selectedFrameIndices=new Set([0]);lastSelectedFrame=0;markDirty();renderAll();toast("Frame cleared");return;}snapshot();const removedFrame=project.frames[currentFrame];invalidateFrameThumbnail(removedFrame);for(const layer of removedFrame.layers)invalidateLayerBitmap(layer);project.frames.splice(currentFrame,1);currentFrame=Math.min(currentFrame,project.frames.length-1);selectedFrameIndices=new Set([currentFrame]);lastSelectedFrame=currentFrame;setSelection([]);markDirty();renderAll();toast("Frame deleted");}
+  function deleteFrame(){if(playing)stopPlayback();normalizeFrameSelection();if(project.frames.length===1){snapshot();for(const layer of project.frames[0].layers)invalidateLayerBitmap(layer);project.frames[0]=emptyFrame(project.frames[0].layers);selectedFrameIndices=new Set([0]);lastSelectedFrame=0;markDirty();renderAll();toast("Frame cleared");return;}snapshot();const removedFrame=project.frames[currentFrame];invalidateFrameThumbnail(removedFrame);for(const layer of removedFrame.layers)invalidateLayerBitmap(layer);project.frames.splice(currentFrame,1);currentFrame=Math.min(currentFrame,project.frames.length-1);selectedFrameIndices=new Set([currentFrame]);lastSelectedFrame=currentFrame;setSelection([]);markDirty();renderAll();toast("Frame deleted");}
   function addLayer(){const nextLayerCount=project.frames[0].layers.length+1;if(nextLayerCount>MAX_LAYERS_PER_FRAME||project.frames.length*nextLayerCount>MAX_FRAME_LAYER_CELLS){toast("Layer limit reached for this project size");return false;}snapshot();const id=makeId("layer");const name=`Layer ${project.frames[0].layers.length+1}`;const groupId=layerNow()?.groupId||null;for(const frame of project.frames){const layer=emptyLayer(name,id);layer.groupId=groupId;frame.layers.push(layer);}selectedLayerId=id;setSelection([]);markDirty(true);renderAll();toast("Layer added");return true;}
   function duplicateLayer(){
     const source=layerNow();if(!source){toast("Choose a layer to duplicate");return;}
@@ -1109,13 +1145,22 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
   $("fillStyle").onchange=()=>{const gradient=$("fillStyle").value==="gradient";$("fillEndColor").disabled=!gradient;$("gradientDirection").disabled=!gradient;};
   $("fillEndColor").disabled=true;$("gradientDirection").disabled=true;
   $("fpsSelect").onchange=()=>{snapshot();project.fps=Number($("fpsSelect").value);markDirty();renderMeta();renderFramesStrip();};
-  $("frameExposure").onchange=()=>{const value=Math.max(1,Math.min(48,Math.round(Number($("frameExposure").value)||1)));snapshot();for(const index of selectedFrameIndices)if(project.frames[index])project.frames[index].duration=value;$("frameExposure").value=String(value);markDirty();renderMeta();renderFramesStrip();toast(`Frame hold set to ${value}f on ${selectedFrameIndices.size} frame${selectedFrameIndices.size===1?"":"s"}`);};
+  $("frameExposure").onchange=()=>{if(playing)stopPlayback();const targets=selectedFramesForBatch();const value=Math.max(1,Math.min(48,Math.round(Number($("frameExposure").value)||1)));snapshot();for(const index of targets)project.frames[index].duration=value;$("frameExposure").value=String(value);markDirty();renderMeta();renderFramesStrip();toast("Frame hold set to "+value+"f on "+targets.length+" frame"+(targets.length===1?"":"s"));};
   $("layerOpacity").onpointerdown=()=>{if(!opacitySnapshotTaken){snapshot();opacitySnapshotTaken=true;}};
   $("layerOpacity").oninput=()=>{if(!opacitySnapshotTaken){snapshot();opacitySnapshotTaken=true;}$("opacityOutput").textContent=$("layerOpacity").value+"%";const selected=layerNow(),val=Number($("layerOpacity").value)/100;if(selected){for(const f of project.frames){const l=f.layers.find(x=>x.id===selected.id);if(l)l.opacity=val;}renderStage();}};
   $("layerOpacity").onchange=()=>{opacitySnapshotTaken=false;markDirty(true);renderLayers();renderFramesStrip();};
-  function startPlayback(){if(playing||project.frames.length<2)return;playing=true;onion=false;$("onionBtn").innerHTML=ICO_ONION+"Onion: off";$("onionBtn").classList.remove("toggle-on");let last=performance.now();let accum=0;const tick=now=>{if(!playing)return;accum+=now-last;last=now;let changed=false;while(accum>=1000/project.fps*(project.frames[currentFrame].duration||1)){accum-=1000/project.fps*(project.frames[currentFrame].duration||1);if(!loopPlayback&&currentFrame===project.frames.length-1){stopPlayback();return;}currentFrame=(currentFrame+1)%project.frames.length;changed=true;}if(changed){setSelection([]);renderStage();renderMeta();Array.from($("framesStrip").children).forEach((el,i)=>el.classList.toggle("selected",i===currentFrame));}playHandle=requestAnimationFrame(tick);};$("playBtn").textContent="Ⅱ Pause";playHandle=requestAnimationFrame(tick);}
-  function stopPlayback(){playing=false;cancelAnimationFrame(playHandle);$("playBtn").textContent="▶ Play";renderAll();}
-  $("playBtn").onclick=()=>playing?stopPlayback():startPlayback();
+  function startPlayback(){
+    if(playing||project.frames.length<2)return;
+    normalizeFrameSelection();selectedFrameIndices=new Set([currentFrame]);lastSelectedFrame=currentFrame;playing=true;onion=false;$("onionBtn").innerHTML=ICO_ONION+"Onion: off";$("onionBtn").classList.remove("toggle-on");
+    let last=performance.now(),accum=0;refreshFrameSelectionPresentation(currentFrame,true);
+    const tick=now=>{if(!playing)return;accum+=now-last;last=now;let changed=false;const previousFrame=currentFrame;
+      while(accum>=1000/project.fps*(project.frames[currentFrame].duration||1)){accum-=1000/project.fps*(project.frames[currentFrame].duration||1);if(!loopPlayback&&currentFrame===project.frames.length-1){stopPlayback();return;}currentFrame=(currentFrame+1)%project.frames.length;changed=true;}
+      if(changed){selectedFrameIndices=new Set([currentFrame]);lastSelectedFrame=currentFrame;setSelection([]);renderStage();renderMeta();refreshFrameSelectionPresentation(previousFrame);}
+      playHandle=requestAnimationFrame(tick);
+    };
+    $("playBtn").textContent="Ⅱ Pause";playHandle=requestAnimationFrame(tick);
+  }
+  function stopPlayback(){playing=false;cancelAnimationFrame(playHandle);normalizeFrameSelection();$("playBtn").textContent="▶ Play";renderAll();}   $("playBtn").onclick=()=>playing?stopPlayback():startPlayback();
   let autoFitZoom=true;
   function fitZoomToWindow(){fitStageZoom();}
   $("zoomSlider").oninput=e=>{autoFitZoom=false;updateZoom(e.target.value);};
@@ -1324,29 +1369,45 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
     zipU32(endView,0,0x06054b50);zipU16(endView,4,0);zipU16(endView,6,0);zipU16(endView,8,entries.length);zipU16(endView,10,entries.length);zipU32(endView,12,centralSize);zipU32(endView,16,localOffset);zipU16(endView,20,0);
     return new Blob([...localParts,...centralParts,end],{type:"application/zip"});
   }
-  function drawProjectSnapshotFrame(ctx,source,index){
+  function drawProjectSnapshotFrame(ctx,source,index,layerCanvas,layerCtx){
     const frame=source.frames[index];if(!frame)return;
     ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";ctx.fillStyle=source.canvas.background||"#ffffff";ctx.fillRect(0,0,W,H);ctx.restore();
-    for(const layer of frame.layers){const group=layer.groupId?(source.groups||[]).find(item=>item.id===layer.groupId):null;if(!layer.visible||layer.opacity<=0||(group&&group.visible===false))continue;const bitmap=getLayerBitmap(layer);ctx.save();ctx.globalAlpha=layer.opacity;ctx.globalCompositeOperation=layer.blendMode||"source-over";ctx.drawImage(bitmap,0,0);ctx.restore();}
+    for(const layer of frame.layers){
+      const group=layer.groupId?(source.groups||[]).find(item=>item.id===layer.groupId):null;
+      if(!layer.visible||layer.opacity<=0||(group&&group.visible===false))continue;
+      layerCtx.clearRect(0,0,W,H);
+      try{
+        for(const stroke of layer.strokes)drawStroke(layerCtx,stroke);
+        ctx.save();ctx.globalAlpha=layer.opacity;ctx.globalCompositeOperation=layer.blendMode||"source-over";ctx.drawImage(layerCanvas,0,0);ctx.restore();
+      }finally{layerCtx.clearRect(0,0,W,H);}
+    }
   }
   async function exportPngSequence(){
     const btn=$("exportSequenceBtn");if(playing)stopPlayback();btn.disabled=true;
-    const originalLabel=btn.textContent,entries=[],source=clone(project);let totalBytes=0;
-    const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;const ctx=canvas.getContext("2d");
+    const originalLabel=btn.textContent,entries=[];let totalBytes=0,source=null,canvas=null,layerCanvas=null,ctx=null,layerCtx=null;
     try{
+      source=clone(project);
+      canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;ctx=canvas.getContext("2d");
+      layerCanvas=document.createElement("canvas");layerCanvas.width=W;layerCanvas.height=H;layerCtx=layerCanvas.getContext("2d");
+      if(!ctx||!layerCtx)throw new Error("Could not create temporary export canvases.");
       for(let i=0;i<source.frames.length;i++){
-        btn.textContent=`PNG ${i+1}/${source.frames.length}`;
-        drawProjectSnapshotFrame(ctx,source,i);
-        const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error(`Could not encode frame ${i+1}`)),"image/png"));
+        btn.textContent="PNG "+(i+1)+"/"+source.frames.length;
+        drawProjectSnapshotFrame(ctx,source,i,layerCanvas,layerCtx);
+        const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error("Could not encode frame "+(i+1))),"image/png"));
         totalBytes+=blob.size;if(totalBytes>192*1024*1024)throw new Error("PNG sequence is over the 192 MiB safety limit; export a shorter section.");
-        entries.push({name:`frames/frame-${String(i+1).padStart(4,"0")}.png`,blob});
+        entries.push({name:"frames/frame-"+String(i+1).padStart(4,"0")+".png",blob});
         if(i%4===3)await new Promise(resolve=>setTimeout(resolve,0));
       }
-      const manifest={format:"animeforge-png-sequence",version:1,width:W,height:H,fps:source.fps,frames:source.frames.map((frame,index)=>({file:`frames/frame-${String(index+1).padStart(4,"0")}.png`,duration:frame.duration||1}))};
+      const manifest={format:"animeforge-png-sequence",version:1,width:W,height:H,fps:source.fps,frames:source.frames.map((frame,index)=>({file:"frames/frame-"+String(index+1).padStart(4,"0")+".png",duration:frame.duration||1}))};
       entries.push({name:"animeforge-sequence.json",blob:new Blob([JSON.stringify(manifest,null,2)],{type:"application/json"})});
-      const archive=await buildStoredZip(entries);downloadBlob(archive,`${fileSafeName(source.name)}-png-sequence.zip`);toast(`Exported ${source.frames.length} PNG frames and timing data`);
-    }catch(err){toast(`PNG sequence export stopped: ${err.message}`);}
-    finally{btn.disabled=false;btn.textContent=originalLabel;}
+      const archive=await buildStoredZip(entries);downloadBlob(archive,fileSafeName(source.name)+"-png-sequence.zip");toast("Exported "+source.frames.length+" PNG frames and timing data");
+    }catch(err){toast("PNG sequence export stopped: "+err.message);}
+    finally{
+      entries.length=0;source=null;
+      if(ctx)ctx.clearRect(0,0,W,H);if(canvas){canvas.width=0;canvas.height=0;}
+      if(layerCtx)layerCtx.clearRect(0,0,W,H);if(layerCanvas){layerCanvas.width=0;layerCanvas.height=0;}
+      btn.disabled=false;btn.textContent=originalLabel;
+    }
   }
   $("exportSequenceBtn").onclick=exportPngSequence;
   $("exportVideoBtn").onclick=exportWebM;

@@ -16,12 +16,13 @@ This file distinguishes features that are implemented in the current source from
 - Layers with visibility, lock, opacity, blend modes and flat logical groups.
 - Active-layer cel strip with populated/empty indicators and direct frame navigation.
 - Add, duplicate, reorder, delete and safe merge-down layers. Layer IDs/order remain consistent across frames.
-- Frame timeline, frame exposure, onion skin, playback, undo/redo and frame reorder by desktop drag-and-drop, keyboard shortcuts or Earlier/Later controls. Shift-click selects a range and Ctrl/⌘-click toggles frames; duplicate, group-reorder, delete, clear the active layer and change holds across the selection are undoable batch edits.
+- Frame timeline, frame exposure, onion skin, playback, undo/redo and frame reorder by desktop drag-and-drop, keyboard shortcuts or Earlier/Later controls. Shift-click selects a range and Ctrl/⌘-click toggles frames. Arrow keys, scrubber, cel strip and Previous/Next navigation collapse multi-selection to the destination; playback keeps only its current frame selected. Hold changes apply to the active frame or all selected frames. Duplicate, group-reorder, delete, clear the active layer and multi-frame hold changes are undoable batch edits.
 - Browser-local draft recovery with a versioned recovery envelope, project identity, saved-time display and explicit warnings when an older backup is retained; project JSON import/export, current-frame PNG export, PNG-sequence ZIP export with timing manifest, and WebM export.
 - Still-image reference import (PNG/JPEG/WebP), compressed to bounded JPEG data in the project, with move, fit, position/size, opacity, horizontal flip, lock, visibility and remove controls. Reference images remain non-exporting guides behind artwork.
 - Undo/redo history stores reference metadata separately from shared image assets to avoid duplicating encoded image data in every history snapshot.
 - StickMotion procedural animation engine and command-line tools.
 - Bounded per-layer raster cache (24 MiB) and frame-thumbnail cache (4 MiB), with LRU eviction, targeted invalidation and lazy near-viewport thumbnail rendering.
+- PNG-sequence export renders cloned project snapshots without accessing the live layer bitmap cache; temporary export canvases are cleared and released on both success and failure.
 - Live render-time indicator and developer diagnostics for layer and thumbnail caches.
 
 ## Not yet implemented
@@ -37,4 +38,4 @@ This file distinguishes features that are implemented in the current source from
 
 ## Verification notes
 
-Automated tests validate project structures, source-level controls and deterministic engine behaviour. The editor JavaScript is also checked with Node's syntax checker. Real pointer/stylus behaviour, memory use and rendering performance still require testing in user browsers and on physical devices. The 4 GB minimum and 16 GB enhanced tier are targets, not certified requirements.
+The Playwright browser suite exercises frame range/toggle selection, navigation and holds, batch edits with single-step undo/redo, cel-strip states, computed layer-control styles, PNG-sequence ZIP/manifest/image content, cache isolation and failed-export cleanup. The full Python suite validates project structures and deterministic engine behaviour. The editor JavaScript is also checked with Node's syntax checker. Real stylus behaviour, memory use and rendering performance still require testing on physical devices. The 4 GB minimum and 16 GB enhanced tier are targets, not certified requirements.

@@ -4,12 +4,14 @@ Needs Playwright (``pip install playwright && playwright install chromium``).
 It is skipped automatically when Playwright or a browser is unavailable, so the
 core install keeps zero third-party dependencies.
 """
+import base64
 import json
 import tempfile
 import threading
 import unittest
 import zlib
 import struct
+import zipfile
 from functools import partial
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -65,6 +67,247 @@ class BrowserSmokeTests(unittest.TestCase):
         page.wait_for_selector("#stageCanvas")
         page.wait_for_timeout(250)
         return page
+
+    def _open_sample(self):
+        page = self._open()
+        page.click("#sampleProjectBtn")
+        page.wait_for_function("document.querySelectorAll('.frame-card').length === 8")
+        return page
+
+    def _save_project(self, page):
+        with page.expect_download(timeout=10000) as saved:
+            page.click("#saveProjectBtn")
+        return json.loads(Path(saved.value.path()).read_text(encoding="utf-8"))
+
+    @staticmethod
+    def _current_frame_index(page):
+        return int(page.locator(".frame-card.selected").get_attribute("data-frame-index"))
+
+    def test_frame_selection_navigation_and_playback_keep_one_active_frame(self):
+        page = self._open_sample()
+        cards = page.locator(".frame-card")
+        cards.nth(1).click()
+        page.locator(".frame-card").nth(4).click(modifiers=["Shift"])
+        self.assertEqual(page.locator(".frame-card.multi-selected").count(), 4)
+        self.assertEqual(self._current_frame_index(page), 4)
+
+        page.locator(".frame-card").nth(2).click(modifiers=["Control"])
+        self.assertEqual(page.locator(".frame-card.multi-selected").count(), 3)
+        self.assertEqual(self._current_frame_index(page), 4)
+        page.locator(".frame-card").nth(0).click(modifiers=["Meta"])
+        self.assertEqual(page.locator(".frame-card.multi-selected").count(), 4)
+        self.assertEqual(self._current_frame_index(page), 0)
+        page.locator(".frame-card").nth(0).click(modifiers=["Control"])
+        self.assertEqual(page.locator(".frame-card.multi-selected").count(), 3)
+        self.assertEqual(self._current_frame_index(page), 1)
+
+        page.keyboard.press("ArrowRight")
+        self.assertEqual(self._current_frame_index(page), 2)
+        self.assertEqual(page.locator(".frame-card.multi-selected").count(), 1)
+        page.click("#nextFrameBtn")
+        self.assertEqual(self._current_frame_index(page), 3)
+        page.click("#previousFrameBtn")
+        self.assertEqual(self._current_frame_index(page), 2)
+        page.locator("#frameScrubber").evaluate(
+            "el => { el.value = '5'; el.dispatchEvent(new Event('input', {bubbles:true})); }"
+        )
+        self.assertEqual(self._current_frame_index(page), 5)
+        self.assertEqual(page.locator(".frame-card.multi-selected").count(), 1)
+
+        page.click('.inspector-tab[data-tab="layers"]')
+        page.locator(".cel-track .cel-cell").nth(7).click()
+        self.assertEqual(self._current_frame_index(page), 7)
+        page.click("#playBtn")
+        page.locator('.frame-card.selected:not([data-frame-index="7"])').wait_for(timeout=3000)
+        self.assertEqual(page.locator(".frame-card.multi-selected").count(), 1)
+        self.assertEqual(page.locator('.frame-card.selected[aria-pressed="true"]').count(), 1)
+        page.click("#playBtn")
+        self.assertEqual(page.locator(".frame-card.multi-selected").count(), 1)
+        page.close()
+
+    def test_hold_duration_targets_current_frame_or_explicit_selection(self):
+        page = self._open_sample()
+        page.locator(".frame-card").nth(2).click()
+        page.click('.inspector-tab[data-tab="scene"]')
+        page.locator("#frameExposure").fill("4")
+        page.locator("#frameExposure").press("Tab")
+        project = self._save_project(page)
+        self.assertEqual([f["duration"] for f in project["frames"]], [1, 1, 4, 1, 1, 1, 1, 1])
+
+        page.locator(".frame-card").nth(3).click()
+        page.locator(".frame-card").nth(4).click(modifiers=["Shift"])
+        self.assertIn("2 selected", page.locator("#frameHoldLabel").inner_text())
+        page.locator("#frameExposure").fill("2")
+        page.locator("#frameExposure").press("Tab")
+        project = self._save_project(page)
+        self.assertEqual([f["duration"] for f in project["frames"]], [1, 1, 4, 2, 2, 1, 1, 1])
+        page.close()
+
+    def test_batch_duplicate_reorder_clear_delete_and_single_step_undo_redo(self):
+        page = self._open_sample()
+        page.locator(".frame-card").nth(1).click()
+        page.locator(".frame-card").nth(2).click(modifiers=["Shift"])
+        page.click("#duplicateSelectedFramesBtn")
+        self.assertEqual(page.locator(".frame-card").count(), 10)
+        page.click("#undoBtn")
+        self.assertEqual(page.locator(".frame-card").count(), 8)
+        page.click("#redoBtn")
+        self.assertEqual(page.locator(".frame-card").count(), 10)
+        page.click("#undoBtn")
+        self.assertEqual(page.locator(".frame-card").count(), 8)
+
+        page.locator(".frame-card").nth(1).click()
+        page.locator(".frame-card").nth(3).click(modifiers=["Control"])
+        page.locator(".frame-card").nth(1).drag_to(page.locator(".frame-card").nth(6))
+        project = self._save_project(page)
+        centers = []
+        for frame in project["frames"]:
+            a, b = frame["layers"][1]["strokes"][0]["points"]
+            centers.append(round((a["x"] + b["x"]) / 2))
+        reordered = [280, 380, 480, 530, 330, 430, 580, 630]
+        original = [280, 330, 380, 430, 480, 530, 580, 630]
+        self.assertEqual(centers, reordered)
+        self.assertEqual(page.locator(".frame-card.multi-selected").count(), 2)
+
+        page.click("#undoBtn")
+        project = self._save_project(page)
+        self.assertEqual(
+            [round((f["layers"][1]["strokes"][0]["points"][0]["x"] + f["layers"][1]["strokes"][0]["points"][1]["x"]) / 2) for f in project["frames"]],
+            original,
+        )
+        page.click("#redoBtn")
+        project = self._save_project(page)
+        self.assertEqual(
+            [round((f["layers"][1]["strokes"][0]["points"][0]["x"] + f["layers"][1]["strokes"][0]["points"][1]["x"]) / 2) for f in project["frames"]],
+            reordered,
+        )
+
+        page.locator(".frame-card").nth(4).click()
+        page.locator(".frame-card").nth(5).click(modifiers=["Shift"])
+        cells = page.locator(".cel-track .cel-cell")
+        self.assertTrue("has-art" in (cells.nth(4).get_attribute("class") or ""))
+        self.assertTrue("has-art" in (cells.nth(5).get_attribute("class") or ""))
+        page.click("#clearLayerSelectedFramesBtn")
+        self.assertEqual(page.locator(".cel-cell.has-art").count(), 6)
+        self.assertFalse("has-art" in (page.locator(".cel-track .cel-cell").nth(4).get_attribute("class") or ""))
+        self.assertFalse("has-art" in (page.locator(".cel-track .cel-cell").nth(5).get_attribute("class") or ""))
+        page.click("#undoBtn")
+        self.assertEqual(page.locator(".cel-cell.has-art").count(), 8)
+        page.click("#redoBtn")
+        self.assertEqual(page.locator(".cel-cell.has-art").count(), 6)
+
+        page.locator(".frame-card").nth(4).click()
+        page.locator(".frame-card").nth(5).click(modifiers=["Shift"])
+        page.click("#deleteSelectedFramesBtn")
+        self.assertEqual(page.locator(".frame-card").count(), 6)
+        page.click("#undoBtn")
+        self.assertEqual(page.locator(".frame-card").count(), 8)
+        page.click("#redoBtn")
+        self.assertEqual(page.locator(".frame-card").count(), 6)
+        page.close()
+
+    def test_layer_controls_receive_expected_computed_styles(self):
+        page = self._open_sample()
+        page.click('.inspector-tab[data-tab="layers"]')
+        page.once("dialog", lambda dialog: dialog.accept("Browser regression group"))
+        page.click("#addGroupBtn")
+        page.wait_for_selector(".layer-group")
+        styles = page.locator(".layer-group").evaluate(
+            """el => {
+              const style = node => getComputedStyle(node);
+              const group = style(el), row = style(document.querySelector('.layer-row'));
+              const actions = style(document.querySelector('.layer-actions'));
+              const settings = style(document.querySelector('.layer-settings'));
+              return {
+                groupDisplay: group.display,
+                groupPaddingTop: group.paddingTop,
+                groupBorderStyle: group.borderTopStyle,
+                rowDisplay: row.display,
+                rowGap: row.gap,
+                actionsDisplay: actions.display,
+                settingsDisplay: settings.display
+              };
+            }"""
+        )
+        self.assertEqual(styles["groupDisplay"], "flex")
+        self.assertEqual(styles["groupPaddingTop"], "6px")
+        self.assertEqual(styles["groupBorderStyle"], "solid")
+        self.assertEqual(styles["rowDisplay"], "flex")
+        self.assertEqual(styles["rowGap"], "5px")
+        self.assertEqual(styles["actionsDisplay"], "flex")
+        self.assertEqual(styles["settingsDisplay"], "flex")
+        page.close()
+
+    def test_png_sequence_zip_manifest_frames_content_and_cache_isolation(self):
+        page = self._open_sample()
+        page.locator(".frame-card").nth(2).click()
+        page.click('.inspector-tab[data-tab="scene"]')
+        page.locator("#frameExposure").fill("3")
+        page.locator("#frameExposure").press("Tab")
+        strip = page.locator("#framesStrip")
+        strip.evaluate("el => { el.scrollLeft = el.scrollWidth; }")
+        page.wait_for_timeout(200)
+        strip.evaluate("el => { el.scrollLeft = 0; }")
+        page.wait_for_timeout(400)
+        before = page.evaluate("window.__ANIMEFORGE_PERF__.snapshot()")
+        with page.expect_download(timeout=20000) as download:
+            page.click("#exportSequenceBtn")
+        archive_path = Path(download.value.path())
+        with zipfile.ZipFile(archive_path) as archive:
+            self.assertIsNone(archive.testzip(), "PNG sequence ZIP has a bad CRC or record")
+            names = archive.namelist()
+            frame_names = [name for name in names if name.startswith("frames/frame-") and name.endswith(".png")]
+            self.assertEqual(len(frame_names), 8)
+            self.assertIn("animeforge-sequence.json", names)
+            manifest = json.loads(archive.read("animeforge-sequence.json"))
+            self.assertEqual(manifest["format"], "animeforge-png-sequence")
+            self.assertEqual(manifest["fps"], 12)
+            self.assertEqual([frame["duration"] for frame in manifest["frames"]], [1, 1, 3, 1, 1, 1, 1, 1])
+            png = archive.read("frames/frame-0001.png")
+        self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")
+        self.assertEqual(struct.unpack(">II", png[16:24]), (960, 540))
+        image = page.evaluate(
+            """async encoded => {
+              const img = new Image(); img.src = 'data:image/png;base64,' + encoded;
+              await img.decode();
+              const canvas = document.createElement('canvas');
+              canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+              const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0);
+              return {width: img.naturalWidth, height: img.naturalHeight, pixel: [...ctx.getImageData(300, 400, 1, 1).data]};
+            }""",
+            base64.b64encode(png).decode("ascii"),
+        )
+        self.assertEqual((image["width"], image["height"]), (960, 540))
+        self.assertTrue(all(abs(actual - expected) <= 4 for actual, expected in zip(image["pixel"][:3], (87, 211, 180))), image)
+        after = page.evaluate("window.__ANIMEFORGE_PERF__.snapshot()")
+        for metric in ("cacheEntries", "cacheBytes", "cacheMisses", "cacheEvictions", "cacheInvalidations"):
+            self.assertEqual(after[metric], before[metric], "PNG export changed the live layer cache: " + metric)
+        page.close()
+
+    def test_png_export_failure_restores_button_and_releases_canvases(self):
+        page = self._open_sample()
+        page.evaluate(
+            """() => {
+              window.__animeForgeTemporaryCanvases = [];
+              const createElement = Document.prototype.createElement;
+              Document.prototype.createElement = function(tag, ...args) {
+                const element = createElement.call(this, tag, ...args);
+                if (String(tag).toLowerCase() === 'canvas') window.__animeForgeTemporaryCanvases.push(element);
+                return element;
+              };
+              HTMLCanvasElement.prototype.toBlob = function(callback) { callback(null); };
+            }"""
+        )
+        page.click("#exportSequenceBtn")
+        page.wait_for_function(
+            "!document.querySelector('#exportSequenceBtn').disabled && document.querySelector('#exportSequenceBtn').textContent === 'PNG sequence'",
+            timeout=5000,
+        )
+        self.assertIn("PNG sequence export stopped", page.locator("#toast").inner_text())
+        dimensions = page.evaluate("window.__animeForgeTemporaryCanvases.map(canvas => [canvas.width, canvas.height])")
+        self.assertEqual(len(dimensions), 2)
+        self.assertEqual(dimensions, [[0, 0], [0, 0]])
+        page.close()
 
     def test_draw_add_frame_reference_and_export_without_errors(self):
         page = self._open()
