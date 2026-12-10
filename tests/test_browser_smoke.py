@@ -450,5 +450,21 @@ class BrowserSmokeTests(unittest.TestCase):
             page.close()
 
 
+    def test_animeforge_brand_mark_loads_in_studio_header(self):
+        page = self._open()
+        try:
+            mark = page.locator(".brand-logo")
+            self.assertEqual(mark.get_attribute("src"), "assets/animeforge-mark.svg")
+            page.wait_for_function(
+                """() => {
+                    const image = document.querySelector(".brand-logo");
+                    return image && image.complete && image.naturalWidth > 0;
+                }"""
+            )
+            self.assertIn("AnimeForge", page.locator(".brand").get_attribute("aria-label"))
+        finally:
+            page.close()
+
+
 if __name__ == "__main__":
     unittest.main()
