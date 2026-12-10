@@ -450,5 +450,39 @@ class BrowserSmokeTests(unittest.TestCase):
             page.close()
 
 
+    def test_keyboard_accessibility_and_reduced_motion_polish(self):
+        page = self._open()
+        try:
+            pencil = page.locator('.tool[data-tool="pencil"]')
+            for _ in range(30):
+                if pencil.evaluate("(el) => el === document.activeElement"):
+                    break
+                page.keyboard.press("Tab")
+            else:
+                self.fail("Pencil tool was not reachable through keyboard navigation.")
+
+            focus_styles = pencil.evaluate(
+                """el => ({
+                    outlineStyle: getComputedStyle(el).outlineStyle,
+                    tooltipDisplay: getComputedStyle(el.querySelector('.tip')).display
+                })"""
+            )
+            self.assertEqual(focus_styles["outlineStyle"], "solid")
+            self.assertEqual(focus_styles["tooltipDisplay"], "block")
+
+            swatch_height = page.locator(".swatch").first.evaluate(
+                "el => getComputedStyle(el).height"
+            )
+            self.assertEqual(swatch_height, "24px")
+
+            page.emulate_media(reduced_motion="reduce")
+            transition_duration = page.locator(".tool").first.evaluate(
+                "el => getComputedStyle(el).transitionDuration.split(',')[0].trim()"
+            )
+            self.assertLess(float(transition_duration.removesuffix("s")), 0.001)
+        finally:
+            page.close()
+
+
 if __name__ == "__main__":
     unittest.main()
