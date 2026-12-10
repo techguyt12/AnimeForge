@@ -1160,7 +1160,7 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
     };
     $("playBtn").textContent="Ⅱ Pause";playHandle=requestAnimationFrame(tick);
   }
-  function stopPlayback(){playing=false;cancelAnimationFrame(playHandle);normalizeFrameSelection();$("playBtn").textContent="▶ Play";renderAll();}   $("playBtn").onclick=()=>playing?stopPlayback():startPlayback();
+  function stopPlayback(){playing=false;cancelAnimationFrame(playHandle);normalizeFrameSelection();selectedFrameIndices=new Set([currentFrame]);lastSelectedFrame=currentFrame;$("playBtn").textContent="▶ Play";renderAll();}   $("playBtn").onclick=()=>playing?stopPlayback():startPlayback();
   let autoFitZoom=true;
   function fitZoomToWindow(){fitStageZoom();}
   $("zoomSlider").oninput=e=>{autoFitZoom=false;updateZoom(e.target.value);};

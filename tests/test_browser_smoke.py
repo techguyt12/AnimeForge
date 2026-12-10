@@ -125,6 +125,60 @@ class BrowserSmokeTests(unittest.TestCase):
         self.assertEqual(page.locator(".frame-card.multi-selected").count(), 1)
         page.close()
 
+    def test_once_playback_catchup_selects_only_final_frame_and_hold_target(self):
+        page = self._open_sample()
+        page.locator(".frame-card").nth(2).click()
+        page.click('.inspector-tab[data-tab="scene"]')
+        page.locator("#frameExposure").fill("4")
+        page.locator("#frameExposure").press("Tab")
+        page.locator(".frame-card").nth(4).click()
+        page.locator("#frameExposure").fill("3")
+        page.locator("#frameExposure").press("Tab")
+        page.locator(".frame-card").nth(0).click()
+
+        page.click("#loopBtn")
+        self.assertEqual(page.locator("#loopBtn").inner_text(), "Once")
+        page.evaluate(
+            """() => {
+              window.__animeForgeNativeRaf = window.requestAnimationFrame;
+              window.__animeForgeNativeCancelRaf = window.cancelAnimationFrame;
+              window.__animeForgeRafQueue = [];
+              window.requestAnimationFrame = callback => {
+                window.__animeForgeRafQueue.push(callback);
+                return window.__animeForgeRafQueue.length;
+              };
+              window.cancelAnimationFrame = () => {};
+              document.querySelector('#playBtn').click();
+              if (window.__animeForgeRafQueue.length !== 1) throw new Error('Playback did not queue one frame callback');
+            }"""
+        )
+        page.evaluate(
+            """() => {
+              const delayedFrame = window.__animeForgeRafQueue.shift();
+              delayedFrame(1000000);
+              window.requestAnimationFrame = window.__animeForgeNativeRaf;
+              window.cancelAnimationFrame = window.__animeForgeNativeCancelRaf;
+            }"""
+        )
+
+        self.assertEqual(self._current_frame_index(page), 7)
+        self.assertEqual(page.locator("#currentFrameLabel").inner_text(), "8 / 8")
+        self.assertEqual(page.locator("#frameScrubber").input_value(), "7")
+        self.assertEqual(page.locator(".frame-card.selected").count(), 1)
+        self.assertEqual(page.locator(".frame-card.multi-selected").count(), 1)
+        pressed = page.locator('.frame-card[aria-pressed="true"]')
+        self.assertEqual(pressed.count(), 1)
+        self.assertEqual(pressed.get_attribute("data-frame-index"), "7")
+
+        page.locator("#frameExposure").fill("5")
+        page.locator("#frameExposure").press("Tab")
+        project = self._save_project(page)
+        self.assertEqual(
+            [frame["duration"] for frame in project["frames"]],
+            [1, 1, 4, 1, 3, 1, 1, 5],
+        )
+        page.close()
+
     def test_hold_duration_targets_current_frame_or_explicit_selection(self):
         page = self._open_sample()
         page.locator(".frame-card").nth(2).click()
