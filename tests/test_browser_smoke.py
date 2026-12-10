@@ -450,5 +450,64 @@ class BrowserSmokeTests(unittest.TestCase):
             page.close()
 
 
+    def test_inspector_tabs_support_arrow_home_end_keyboard_navigation(self):
+        page = self._open()
+        try:
+            draw = page.locator("#inspectorTabDraw")
+            layers = page.locator("#inspectorTabLayers")
+            scene = page.locator("#inspectorTabScene")
+
+            draw.focus()
+            page.keyboard.press("ArrowRight")
+            self.assertEqual(layers.get_attribute("aria-selected"), "true")
+            self.assertEqual(layers.evaluate("(el) => el.tabIndex"), 0)
+            self.assertTrue(page.locator("#tabLayers").evaluate("(el) => el.classList.contains('active')"))
+            self.assertEqual(page.evaluate("document.activeElement.id"), "inspectorTabLayers")
+
+            page.keyboard.press("End")
+            self.assertEqual(scene.get_attribute("aria-selected"), "true")
+            self.assertEqual(page.evaluate("document.activeElement.id"), "inspectorTabScene")
+
+            page.keyboard.press("Home")
+            self.assertEqual(draw.get_attribute("aria-selected"), "true")
+            self.assertEqual(page.evaluate("document.activeElement.id"), "inspectorTabDraw")
+
+            page.keyboard.press("ArrowLeft")
+            self.assertEqual(scene.get_attribute("aria-selected"), "true")
+            self.assertEqual(page.evaluate("document.activeElement.id"), "inspectorTabScene")
+        finally:
+            page.close()
+
+    def test_toolbar_tools_have_keyboard_focus_help_and_expose_active_state(self):
+        page = self._open()
+        try:
+            pencil = page.locator('.tool[data-tool="pencil"]')
+            eraser = page.locator('.tool[data-tool="eraser"]')
+            eraser.click()
+            self.assertEqual(eraser.get_attribute("aria-pressed"), "true")
+            self.assertEqual(pencil.get_attribute("aria-pressed"), "false")
+
+            page.locator("#projectName").focus()
+            for _ in range(8):
+                page.keyboard.press("Tab")
+            self.assertEqual(
+                page.evaluate("document.activeElement.dataset.tool"),
+                "pencil",
+                "keyboard tab order should reach the first drawing tool after the project actions",
+            )
+            self.assertTrue(pencil.evaluate("(el) => el.matches(':focus-visible')"))
+            self.assertEqual(
+                pencil.locator(".tip").evaluate("(el) => getComputedStyle(el).display"),
+                "block",
+                "tool shortcut help should appear when the tool receives keyboard focus",
+            )
+            self.assertEqual(
+                pencil.evaluate("(el) => getComputedStyle(el).outlineStyle"),
+                "solid",
+                "keyboard focus should have a visible outline",
+            )
+        finally:
+            page.close()
+
 if __name__ == "__main__":
     unittest.main()
