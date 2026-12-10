@@ -15,9 +15,9 @@ This file distinguishes features that are implemented in the current source from
 - Stroke selection, lasso, move, resize, copy, paste, duplicate and delete.
 - Layers with visibility, lock, opacity, blend modes and flat logical groups.
 - Resizable desktop Inspector with a keyboard-accessible separator, saved width preference and retained mobile drawer behavior.
-- Active-layer cel strip with populated/empty indicators and direct frame navigation.
+- Multi-layer timeline with one row per drawing layer, shared frame ruler, populated/empty cel indicators, exposure-width columns, synchronized playhead/selection, keyboard frame/track navigation, visibility/lock/reorder controls and a scrollable, resizable track area. Rows are derived from the existing shared layer IDs and frame holds; no project-format change is required.
 - Add, duplicate, reorder, delete and safe merge-down layers. Layer IDs/order remain consistent across frames.
-- Frame timeline, frame exposure, onion skin, playback, undo/redo and frame reorder by desktop drag-and-drop, keyboard shortcuts or Earlier/Later controls. Shift-click selects a range and Ctrl/⌘-click toggles frames. Arrow keys, scrubber, cel strip and Previous/Next navigation collapse multi-selection to the destination; playback keeps only its current frame selected. Hold changes apply to the active frame or all selected frames. Duplicate, group-reorder, delete, clear the active layer and multi-frame hold changes are undoable batch edits.
+- Frame timeline, frame exposure, onion skin, playback, undo/redo and frame reorder by desktop drag-and-drop, keyboard shortcuts or Earlier/Later controls. Shift-click selects a range and Ctrl/⌘-click toggles frames from the ruler or any cel row. The playhead and frame selection stay synchronized across all layer rows; playback keeps only its current frame selected. Hold changes apply to the active frame or all selected frames. Duplicate, group-reorder, delete, clear the active layer and multi-frame hold changes are undoable batch edits.
 - Browser-local draft recovery with a versioned recovery envelope, project identity, saved-time display and explicit warnings when an older backup is retained; project JSON import/export, current-frame PNG export, PNG-sequence ZIP export with timing manifest, and WebM export.
 - Still-image reference import (PNG/JPEG/WebP), compressed to bounded JPEG data in the project, with move, fit, position/size, opacity, horizontal flip, lock, visibility and remove controls. Reference images remain non-exporting guides behind artwork.
 - Undo/redo history stores reference metadata separately from shared image assets to avoid duplicating encoded image data in every history snapshot.
@@ -28,7 +28,7 @@ This file distinguishes features that are implemented in the current source from
 
 ## Not yet implemented
 
-- Full multi-layer timeline track grid; raster brush engine, pressure tilt/azimuth response, texture brushes, smudge, blur and flood fill.
+- Independent per-layer exposure durations; raster brush engine, pressure tilt/azimuth response, texture brushes, smudge, blur and flood fill.
 - Clipping masks, alpha lock, nested layer groups and full raster cel workflow.
 - Video references, rotoscoping and animated reference sequences. Still-image tracing references are implemented.
 - Audio tracks, waveform tools, voice recording, sound mixing and lip-sync.
@@ -39,4 +39,4 @@ This file distinguishes features that are implemented in the current source from
 
 ## Verification notes
 
-The Playwright browser suite exercises frame range/toggle selection, navigation and holds, batch edits with single-step undo/redo, cel-strip states, computed layer-control styles, PNG-sequence ZIP/manifest/image content, cache isolation and failed-export cleanup. The full Python suite validates project structures and deterministic engine behaviour. The editor JavaScript is also checked with Node's syntax checker. Real stylus behaviour, memory use and rendering performance still require testing on physical devices. The 4 GB minimum and 16 GB enhanced tier are targets, not certified requirements.
+The Playwright browser suite exercises frame range/toggle selection, navigation and holds, batch edits with single-step undo/redo, multi-layer cel-track states, computed layer-control styles, PNG-sequence ZIP/manifest/image content, cache isolation and failed-export cleanup. The full Python suite validates project structures and deterministic engine behaviour. The editor JavaScript is also checked with Node's syntax checker. Real stylus behaviour, memory use and rendering performance still require testing on physical devices. The 4 GB minimum and 16 GB enhanced tier are targets, not certified requirements.

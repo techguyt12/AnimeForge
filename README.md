@@ -17,11 +17,12 @@ The AI ambition is not to return only a finished video: it should produce an edi
 - Single-stroke selection, Shift-click multi-selection and polygon lasso selection.
 - Move selected strokes, resize a selection using its lower-right transform handle, duplicate, delete, copy and paste.
 - Editable vector-stroke layers with visibility, lock, opacity and blend modes: Normal, Multiply, Screen, Overlay, Darken and Lighten.
-- Active-layer cel strip shows which frames contain drawings on that layer and jumps to a frame when a cell is selected.
+- Multi-layer timeline with a shared frame ruler, one populated/empty cel row per drawing layer, and frame hold widths shown as exposure blocks. Clicking a cel activates its layer and frame; the current frame highlight and selection stay aligned across every row.
 - Logical layer groups with create, rename, collapse, visibility and per-layer group assignment.
 - Layer reordering and duplication across all animation frames, preserving the shared layer order.
 - Merge down for compatible layers: normal blend, 100% opacity and no eraser strokes. Unsafe merges are blocked to avoid changing the artwork.
-- Frame-by-frame timeline: add, duplicate, delete, select, set exposure/hold duration and reorder by drag-and-drop, `Alt+Left` / `Alt+Right` or the Frame properties Earlier / Later buttons. Shift-click selects a range; Ctrl/⌘-click toggles frames. Arrow keys, scrubber, cel strip and Previous/Next navigation select one frame and clear multi-selection. Playback follows the active frame and keeps selection on the playing frame. Hold edits apply to the active frame or all selected frames; the field label shows the selected count. Duplicate, group-reorder, delete, clear the active layer and multi-frame hold edits are one undoable edit.
+- Frame-by-frame timeline: add, duplicate, delete, select, set exposure/hold duration and reorder by drag-and-drop, `Alt+Left` / `Alt+Right` or the Frame properties Earlier / Later buttons. Shift-click selects a range; Ctrl/⌘-click toggles frames from the ruler or any layer row. Arrow keys on a cel move across frames or between layer tracks. The playhead, active frame and selection remain synchronized across the timeline. Hold edits apply to the active frame or all selected frames; the field label shows the selected count. Duplicate, group-reorder, delete, clear the active layer and multi-frame hold edits are one undoable edit.
+- Timeline height is adjustable by dragging the divider or focusing it and using `↑` / `↓`; `Home` and `End` set the minimum and maximum. The height preference is saved in the browser. Horizontal and vertical track scrolling stay inside the timeline.
 - Onion skin, playback, undo/redo, local autosave/recovery and editable JSON project import/export.
 - Browser WebM export, PNG-sequence ZIP export with per-frame hold/FPS manifest, responsive Properties drawer and local-only HTTP server binding.
 - Resizable desktop Inspector with pointer and keyboard controls; its width preference is saved in the current browser. The compact mobile Inspector remains a slide-out drawer.
@@ -37,7 +38,8 @@ The AI ambition is not to return only a finished video: it should produce an edi
 
 ## Not implemented yet
 
-- Full multi-layer timeline track grid, raster-based brushes, smudge, blur, flood-fill bucket, alpha lock, clipping masks and nested groups. (The current cel strip shows one selected layer at a time; frame selection operates on whole frames.)
+- Independent per-layer exposure durations, audio tracks, waveform editing, voice recording, sound mixing and lip-sync. The current document format gives all layer cels in a frame the same hold duration.
+- Raster-based brushes, smudge, blur, flood-fill bucket, alpha lock, clipping masks and nested groups.
 - Video reference import, rotoscoping and animated reference sequences. Still-image references are now supported.
 - Audio tracks, waveform editing, voice recording, sound mixing and lip-sync.
 - Character rig editor, advanced IK, motion capture and editable procedural action tracks in Drawing Studio.
@@ -82,6 +84,8 @@ The policy change applies only to the current PowerShell process.
 | Guide grid / Symmetry / Onion skin | `Grid` (Off / Thirds / 48px) · `Symmetry` (Off / Vertical / Horizontal) · `Onion` (tinted prev/next) |
 | Constrain line / shape | Hold `Shift` while drawing Line (45° snap), Rectangle (square), or Ellipse (circle) |
 | Timeline scrubber & loop | Scrub slider and `Loop` / `Once` toggle in timeline header |
+| Timeline tracks | Click a cel to select its layer and frame; use `←` / `→` across frames and `↑` / `↓` across tracks |
+| Timeline height | Drag the divider or focus it and use `↑` / `↓`; `Home` / `End` set minimum / maximum |
 | Inspector width | Drag the divider or focus it and use `←` / `→`; `Home` and `End` set the narrowest and widest sizes |
 | Frame selection | Shift-click range; Ctrl/⌘-click toggle; ordinary frame navigation selects only its destination |
 | Frame hold | Sets the active frame's exposure, or every selected frame's exposure |

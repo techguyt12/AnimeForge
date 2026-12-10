@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — Multi-layer timeline
+
+- Replaced the selected-layer-only cel strip with a shared frame ruler and aligned cel tracks for every drawing layer.
+- Cel blocks show populated/empty state and scale with the frame's exposure hold; clicking a cell selects its layer and frame.
+- Added synchronized playhead/selection, keyboard movement between frames and tracks, plus per-layer visibility, lock and reorder controls.
+- Added horizontal/vertical track scrolling and an accessible, persistent timeline-height divider without changing the project format.
+
 ## Unreleased — Studio keyboard accessibility
 
 - Added visible keyboard-focus outlines and made drawing-tool shortcut hints appear when reached by keyboard.
