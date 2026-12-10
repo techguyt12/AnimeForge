@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Graphics rendering polish
+
+- Joined the two leg roots with a solid hip segment to remove the pointed gap between the thigh strokes.
+- Improved the StickMotion SVG frame-title font stack and weight.
+- Added SVG regressions for sampled-frame XML validity, title escaping and the hip join.
+
 ## Unreleased — Engine motion controls, server hardening, CI and browser coverage
 
 - Added Content-Security-Policy, `X-Content-Type-Options`, `Referrer-Policy` and `Cache-Control: no-store` response headers.
