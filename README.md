@@ -6,6 +6,10 @@ AnimeForge is an open-source 2D animation studio designed to grow from hand-draw
 
 The AI ambition is not to return only a finished video: it should produce an editable animation project that artists can open, inspect and change. AI Director and provider integrations are still planned; manual editing remains the priority.
 
+## Brand identity
+
+AnimeForge uses a consistent angular A-shaped mountain mark with a cyan-to-blue gradient, the **AnimeForge** wordmark, and the tagline **2D Animation Studio**. The Studio keeps its deep navy surfaces and restrained turquoise/cyan highlights. The brand mark is a reusable packaged SVG; the wordmark remains real text for clarity and accessibility. Avoid introducing alternate logos, random accent colours or a different product name in future screens.
+
 ## What works in v0.9.1
 
 - Local browser Drawing Studio, launched using `stickmotion studio`.
