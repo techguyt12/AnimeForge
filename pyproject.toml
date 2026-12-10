@@ -22,4 +22,4 @@ stickmotion = "stickmotion.cli:main"
 include = ["stickmotion*"]
 
 [tool.setuptools.package-data]
-stickmotion = ["studio_ui/*.html"]
+stickmotion = ["studio_ui/*.html", "studio_ui/assets/*.svg"]

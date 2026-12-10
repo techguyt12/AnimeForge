@@ -5,6 +5,7 @@ This file distinguishes features that are implemented in the current source from
 ## Implemented in v0.9.1
 
 - Browser-based local drawing studio with a 960 × 540 canvas.
+- Responsive Studio header with the packaged AnimeForge mark and wordmark, grouped project actions, prominent Save and a compact PNG / PNG-sequence / WebM export menu.
 - Built-in eight-frame bouncing-ball starter project with separate ground and character layers.
 - Vector Pencil, Ink Pen and Marker presets.
 - Optional pressure sampling from supported stylus input.
@@ -39,4 +40,4 @@ This file distinguishes features that are implemented in the current source from
 
 ## Verification notes
 
-The Playwright browser suite exercises frame range/toggle selection, navigation and holds, batch edits with single-step undo/redo, multi-layer cel-track states, computed layer-control styles, PNG-sequence ZIP/manifest/image content, cache isolation and failed-export cleanup. The full Python suite validates project structures and deterministic engine behaviour. The editor JavaScript is also checked with Node's syntax checker. Real stylus behaviour, memory use and rendering performance still require testing on physical devices. The 4 GB minimum and 16 GB enhanced tier are targets, not certified requirements.
+The Playwright browser suite exercises frame range/toggle selection, navigation and holds, batch edits with single-step undo/redo, multi-layer cel-track states, computed layer-control and responsive header/timeline styles at 1920, 1366 and 900 pixels, PNG download/menu behavior, PNG-sequence ZIP/manifest/image content, cache isolation and failed-export cleanup. The full Python suite validates project structures and deterministic engine behaviour. The editor JavaScript is also checked with Node's syntax checker. Real stylus behaviour, memory use and rendering performance still require testing on physical devices. The 4 GB minimum and 16 GB enhanced tier are targets, not certified requirements.

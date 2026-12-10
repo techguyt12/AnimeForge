@@ -15,7 +15,8 @@ class DrawingStudioTests(unittest.TestCase):
         self.assertIn('id="saveProjectBtn"', source)
         self.assertIn('id="exportVideoBtn"', source)
         self.assertIn("animeforge.drawing-project", source)
-        self.assertIn("AI Director · planned", source)
+        self.assertIn('id="exportMenu"', source)
+        self.assertNotIn("AI Director · planned", source)
         self.assertIn('data-tool="select"', source)
         self.assertIn('data-tool="reference"', source)
         self.assertIn('id="importReferenceBtn"', source)
@@ -27,6 +28,21 @@ class DrawingStudioTests(unittest.TestCase):
         self.assertIn('function deleteSelectedStroke()', source)
         self.assertIn('function finishSelection()', source)
         self.assertIn('frame.duration||1', source)
+
+    def test_animeforge_brand_mark_is_packaged_and_used_by_studio(self):
+        studio = studio_directory()
+        mark = studio / "assets" / "animeforge-mark.svg"
+        self.assertTrue(mark.is_file())
+        svg = mark.read_text(encoding="utf-8")
+        self.assertIn("<svg", svg)
+        self.assertIn("linearGradient", svg)
+
+        source = (studio / "index.html").read_text(encoding="utf-8")
+        self.assertIn('src="assets/animeforge-mark.svg"', source)
+        self.assertIn('aria-label="AnimeForge 2D Animation Studio"', source)
+        self.assertIn('<span>Anime</span><span>Forge</span>', source)
+        self.assertIn("2D Animation Studio", source)
+        self.assertNotIn("2D Studio · v0.9.1", source)
 
     def test_first_doodle_example_uses_supported_document_shape(self):
         import json

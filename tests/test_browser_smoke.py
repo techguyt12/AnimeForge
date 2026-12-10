@@ -40,7 +40,16 @@ class BrowserSmokeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         handler = partial(StudioRequestHandler, directory=str(studio_directory()))
-        cls.server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        # Chromium blocks several legacy service ports, so avoid low ports that
+        # Windows may return for port=0 in restricted test environments.
+        for port in range(49152, 65536):
+            try:
+                cls.server = ThreadingHTTPServer(("127.0.0.1", port), handler)
+                break
+            except OSError:
+                continue
+        else:
+            raise RuntimeError("Could not reserve a safe loopback port for browser tests")
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
         cls.url = f"http://127.0.0.1:{cls.server.server_port}/"
         cls.pw = sync_playwright().start()
@@ -78,6 +87,71 @@ class BrowserSmokeTests(unittest.TestCase):
         with page.expect_download(timeout=10000) as saved:
             page.click("#saveProjectBtn")
         return json.loads(Path(saved.value.path()).read_text(encoding="utf-8"))
+
+    def test_brand_header_export_menu_and_timeline_layout_at_desktop_sizes(self):
+        page = self._open(width=1920, height=1080)
+        try:
+            logo = page.locator(".brand-logo")
+            page.wait_for_function(
+                """() => { const image = document.querySelector('.brand-logo');
+                    return image && image.complete && image.naturalWidth > 0; }"""
+            )
+            self.assertEqual(logo.get_attribute("src"), "assets/animeforge-mark.svg")
+            self.assertEqual(page.locator(".brand").get_attribute("aria-label"), "AnimeForge 2D Animation Studio")
+            self.assertEqual(page.locator(".brand-wordmark").inner_text().replace("\n", ""), "AnimeForge")
+            self.assertEqual(page.locator(".brand small").inner_text(), "2D Animation Studio")
+            self.assertEqual(page.locator(".ai-chip").count(), 0)
+
+            sizes = ((1920, 1080, "204px", 280), (1366, 768, "204px", 280), (900, 768, "184px", 280))
+            for width, height, expected_label_width, expected_inspector_width in sizes:
+                page.set_viewport_size({"width": width, "height": height})
+                layout = page.evaluate(
+                    """() => {
+                      const rect = selector => {
+                        const r = document.querySelector(selector).getBoundingClientRect();
+                        return {left:r.left,right:r.right,width:r.width,height:r.height};
+                      };
+                      const topbar = document.querySelector('.topbar');
+                      const firstRow = document.querySelector('.timeline-track-row');
+                      const firstCel = document.querySelector('.timeline-cel');
+                      return {
+                        topbar: rect('.topbar'), brand: rect('.brand'), project: rect('.project-title'),
+                        status: rect('#saveStatus'), actions: rect('.top-actions'),
+                        scrollWidth: topbar.scrollWidth, clientWidth: topbar.clientWidth,
+                        labelWidth: getComputedStyle(document.querySelector('.frames-strip')).getPropertyValue('--timeline-label-width').trim(),
+                        rowHeight: firstRow.getBoundingClientRect().height,
+                        celHeight: getComputedStyle(firstCel).height,
+                        inspectorWidth: Number(document.querySelector('#inspectorResizeHandle').getAttribute('aria-valuenow')),
+                        timelineHeight: Number(document.querySelector('#timelineResizeHandle').getAttribute('aria-valuenow')),
+                        logoWidth: getComputedStyle(document.querySelector('.brand-logo')).width,
+                        logoHeight: getComputedStyle(document.querySelector('.brand-logo')).height
+                      };
+                    }"""
+                )
+                self.assertAlmostEqual(layout["topbar"]["height"], 60, delta=1)
+                self.assertEqual(layout["labelWidth"], expected_label_width)
+                self.assertGreaterEqual(layout["rowHeight"], 42)
+                self.assertEqual(layout["celHeight"], "32px")
+                self.assertEqual(layout["inspectorWidth"], expected_inspector_width)
+                self.assertEqual(layout["timelineHeight"], 280)
+                self.assertLessEqual(layout["scrollWidth"], layout["clientWidth"] + 1)
+                self.assertLessEqual(layout["brand"]["right"], layout["project"]["left"])
+                self.assertLessEqual(layout["project"]["right"], layout["status"]["left"])
+                self.assertLessEqual(layout["status"]["right"], layout["actions"]["left"])
+                self.assertLessEqual(layout["actions"]["right"], layout["topbar"]["right"])
+                if width > 980:
+                    self.assertEqual(layout["logoWidth"], "38px")
+                    self.assertEqual(layout["logoHeight"], "29px")
+
+            page.locator("#exportMenu summary").click()
+            self.assertTrue(page.locator("#exportMenu").evaluate("el => el.open"))
+            self.assertTrue(page.locator("#exportSequenceBtn").is_visible())
+            self.assertTrue(page.locator("#exportVideoBtn").is_visible())
+            with page.expect_download(timeout=10000):
+                page.click("#exportFrameBtn")
+            self.assertFalse(page.locator("#exportMenu").evaluate("el => el.open"))
+        finally:
+            page.close()
 
     @staticmethod
     def _current_frame_index(page):
@@ -305,6 +379,7 @@ class BrowserSmokeTests(unittest.TestCase):
         page.wait_for_timeout(400)
         before = page.evaluate("window.__ANIMEFORGE_PERF__.snapshot()")
         with page.expect_download(timeout=20000) as download:
+            page.locator("#exportMenu summary").click()
             page.click("#exportSequenceBtn")
         archive_path = Path(download.value.path())
         with zipfile.ZipFile(archive_path) as archive:
@@ -352,6 +427,7 @@ class BrowserSmokeTests(unittest.TestCase):
               HTMLCanvasElement.prototype.toBlob = function(callback) { callback(null); };
             }"""
         )
+        page.locator("#exportMenu summary").click()
         page.click("#exportSequenceBtn")
         page.wait_for_function(
             "!document.querySelector('#exportSequenceBtn').disabled && document.querySelector('#exportSequenceBtn').textContent === 'PNG sequence'",
@@ -380,6 +456,7 @@ class BrowserSmokeTests(unittest.TestCase):
                 page.click("#importReferenceBtn")
             chooser.value.set_files(str(ref))
             page.wait_for_selector(".reference-row", state="visible")
+        page.locator("#exportMenu summary").click()
         with page.expect_download(timeout=8000) as png:
             page.click("#exportFrameBtn")
         self.assertTrue(png.value.suggested_filename.endswith(".png"))
@@ -402,6 +479,7 @@ class BrowserSmokeTests(unittest.TestCase):
             page.mouse.move(box["x"] + 40 + i * 20, box["y"] + 40 + i * 10)
         page.mouse.up()
         page.click("#addFrameBtn")
+        page.locator("#exportMenu summary").click()
         with page.expect_download(timeout=20000) as video:
             page.click("#exportVideoBtn")
         path = Path(video.value.path())
@@ -550,7 +628,7 @@ class BrowserSmokeTests(unittest.TestCase):
             self.assertEqual(pencil.get_attribute("aria-pressed"), "false")
 
             page.locator("#projectName").focus()
-            for _ in range(8):
+            for _ in range(6):
                 page.keyboard.press("Tab")
             self.assertEqual(
                 page.evaluate("document.activeElement.dataset.tool"),
