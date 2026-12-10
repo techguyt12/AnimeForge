@@ -510,8 +510,12 @@ class BrowserSmokeTests(unittest.TestCase):
             layers = page.locator("#inspectorTabLayers")
             scene = page.locator("#inspectorTabScene")
 
+            page.locator("#nextFrameBtn").click()
+            frame_before_tabs = page.locator("#currentFrameLabel").inner_text()
+
             draw.focus()
             page.keyboard.press("ArrowRight")
+            self.assertEqual(page.locator("#currentFrameLabel").inner_text(), frame_before_tabs)
             self.assertEqual(layers.get_attribute("aria-selected"), "true")
             self.assertEqual(layers.evaluate("(el) => el.tabIndex"), 0)
             self.assertTrue(page.locator("#tabLayers").evaluate("(el) => el.classList.contains('active')"))
@@ -528,6 +532,11 @@ class BrowserSmokeTests(unittest.TestCase):
             page.keyboard.press("ArrowLeft")
             self.assertEqual(scene.get_attribute("aria-selected"), "true")
             self.assertEqual(page.evaluate("document.activeElement.id"), "inspectorTabScene")
+            self.assertEqual(
+                page.locator("#currentFrameLabel").inner_text(),
+                frame_before_tabs,
+                "Inspector tab navigation must not trigger global timeline frame shortcuts",
+            )
         finally:
             page.close()
 
