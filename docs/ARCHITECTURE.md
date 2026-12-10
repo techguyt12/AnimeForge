@@ -12,11 +12,21 @@ Manual editing is the foundation. AI is an optional director operating on the sa
 - The studio owns a versioned vector-stroke document (`animeforge.drawing-project`, version 1).
 - Drawing strokes are smoothed at render time; optional point pressure is recorded for stylus input.
 - Per-frame `duration` is the exposure length in frames at project FPS and is used by playback and WebM export.
+- PNG-sequence export renders a stable project snapshot into a ZIP of full-size frames plus `animeforge-sequence.json`, preserving FPS and per-frame exposure metadata. A separate temporary-canvas path renders snapshot strokes without reading or evicting the live Studio layer bitmap cache; export cleanup releases canvas and blob references on failure. Reference guides remain excluded, matching other artwork exports.
+- Timeline frame selection supports ranges and Ctrl/⌘ toggling. Arrow keys, scrubber, cel strip and Previous/Next navigation collapse selection to the destination frame. Playback selects only the frame being shown. Hold edits target the active frame or the explicit multi-selection. Duplicate, group-reorder, delete, clear-layer and multi-frame hold operations are recorded as one project-wide undo step. Layer order is shared across frames; independent per-layer track controls remain future work.
+- The Layers inspector exposes the selected layer as a compact cel strip across project frames. Cells report whether that layer has strokes and navigate directly to the corresponding frame; a full simultaneous track grid remains future work.
 - Selection supports lasso and multi-selection, move/resize, copy/paste and duplicate/delete on the active layer.
 - Local draft recovery is stored in browser `localStorage`, with an explicit recovery prompt. It is not cloud sync and is not a durable backup.
 - Project import/export is explicit. There is no cloud account, API key or AI inference in this release.
 - Clean vector layers are rasterised to a bounded 24 MiB LRU cache for preview, onion skin and thumbnails; editable vector strokes remain authoritative.
 - Still-image references are optional project assets rendered behind artwork in the editing stage only; exporters intentionally omit them. Compressed image data is stored once in a shared asset map for undo history so history entries contain only reference metadata.
+
+## Procedural scene engine
+
+- `stickmotion/model.py` validates scene structure and action parameters before evaluation; known motion values must be finite and within bounded ranges.
+- Walk and run actions preserve the existing smoothstep travel curve by default and may select `linear`, `ease_in`, `ease_out` or `ease_in_out` with `params.travel_easing`.
+- Walk and run actions accept `params.gait_phase` as a cycle fraction. This varies or synchronizes actor gait without changing travel distance or action duration.
+- `pose_at` and `sample_action` remain deterministic and reject non-finite time or motion inputs instead of producing invalid SVG coordinates.
 
 ## Planned shared core boundaries
 
@@ -56,3 +66,4 @@ Manual editing is the foundation. AI is an optional director operating on the sa
 - Undo/redo and document replacement clear the cache to avoid retaining references to stale layer objects.
 - `OffscreenCanvas` is used for cache surfaces when available; HTML canvas is the compatibility fallback. Rendering is still performed on the main thread in this release. Moving work to a worker is a separate future step.
 - `window.__ANIMEFORGE_PERF__.snapshot()` exposes current render time, average/max render time, cache hits/misses/evictions and memory budget use for local diagnostics.
+- Playwright regression tests assert computed CSS for layer groups and rows, frame-selection/navigation behavior, batch-edit undo boundaries, PNG ZIP integrity and frame pixels, manifest timing, cache isolation and failure cleanup.

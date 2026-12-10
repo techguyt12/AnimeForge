@@ -148,7 +148,7 @@ class DrawingStudioFeatureTests(unittest.TestCase):
         self.assertIn('frameThumbObserver.unobserve(canvas)', self.source)
 
     def test_timeline_frames_can_be_reordered(self):
-        self.assertIn('card.draggable=true', self.source)
+        self.assertIn('card.draggable=!playing', self.source)
         self.assertIn('card.addEventListener("dragstart"', self.source)
         self.assertIn('card.addEventListener("drop"', self.source)
         self.assertIn('function moveFrame(from,to)', self.source)

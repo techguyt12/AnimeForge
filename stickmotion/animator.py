@@ -2,13 +2,21 @@
 
 from __future__ import annotations
 
+import math
+
 from .model import Action, Actor, Scene
 from .pose import Pose, sample_action
 
 
 def pose_at(scene: Scene, actor: Actor, time_seconds: float) -> Pose:
     """Evaluate an actor at a time without mutating scene state."""
-    t = max(0.0, min(float(time_seconds), scene.duration))
+    try:
+        requested_time = float(time_seconds)
+    except (TypeError, ValueError, OverflowError):
+        raise ValueError("Animation time must be a finite number.") from None
+    if not math.isfinite(requested_time):
+        raise ValueError("Animation time must be a finite number.")
+    t = max(0.0, min(requested_time, scene.duration))
     actions = scene.actions.get(actor.id, ())
 
     accumulated_x = 0.0

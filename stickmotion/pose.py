@@ -12,6 +12,60 @@ import math
 from typing import Any
 
 
+_TRAVEL_EASINGS = {"linear", "ease_in", "ease_out", "ease_in_out"}
+_ACTION_PARAMETER_LIMITS: dict[str, dict[str, tuple[float, float]]] = {
+    "walk": {
+        "distance": (-100_000.0, 100_000.0),
+        "cycle_seconds": (0.01, 60.0),
+        "gait_phase": (-10_000.0, 10_000.0),
+    },
+    "run": {
+        "distance": (-100_000.0, 100_000.0),
+        "cycle_seconds": (0.01, 60.0),
+        "gait_phase": (-10_000.0, 10_000.0),
+    },
+    "wave": {"wave_rate": (-60.0, 60.0)},
+    "jump": {"height": (0.0, 1_000.0)},
+    "talk": {"speech_rate": (-60.0, 60.0)},
+}
+
+
+def validate_action_params(name: str, params: dict[str, Any]) -> dict[str, Any]:
+    """Return action parameters with finite, bounded engine values normalized."""
+    if not isinstance(params, dict):
+        raise ValueError(f"Action '{name}' params must be a JSON object.")
+
+    normalized = dict(params)
+    for key, (minimum, maximum) in _ACTION_PARAMETER_LIMITS.get(name, {}).items():
+        if key not in normalized:
+            continue
+        raw_value = normalized[key]
+        if isinstance(raw_value, bool):
+            raise ValueError(f"Action '{name}' parameter '{key}' must be a finite number.")
+        try:
+            value = float(raw_value)
+        except (TypeError, ValueError, OverflowError):
+            raise ValueError(f"Action '{name}' parameter '{key}' must be a finite number.") from None
+        if not math.isfinite(value):
+            raise ValueError(f"Action '{name}' parameter '{key}' must be a finite number.")
+        if not minimum <= value <= maximum:
+            raise ValueError(
+                f"Action '{name}' parameter '{key}' must be between {minimum:g} and {maximum:g}."
+            )
+        normalized[key] = value
+
+    if "travel_easing" in normalized:
+        if name not in {"walk", "run"}:
+            raise ValueError("travel_easing is only supported for walk and run actions.")
+        easing = normalized["travel_easing"]
+        if not isinstance(easing, str) or easing.strip().lower() not in _TRAVEL_EASINGS:
+            choices = ", ".join(sorted(_TRAVEL_EASINGS))
+            raise ValueError(f"Action '{name}' parameter 'travel_easing' must be one of: {choices}.")
+        normalized["travel_easing"] = easing.strip().lower()
+
+    return normalized
+
+
 @dataclass(frozen=True)
 class Pose:
     x: float
@@ -35,6 +89,8 @@ class Pose:
 
 
 def clamp01(value: float) -> float:
+    if not math.isfinite(value):
+        raise ValueError("Animation values must be finite numbers.")
     return max(0.0, min(1.0, value))
 
 
@@ -48,6 +104,17 @@ def ease_out(value: float) -> float:
     return 1.0 - (1.0 - t) ** 3
 
 
+def _travel_progress(value: float, easing: str) -> float:
+    t = clamp01(value)
+    if easing == "linear":
+        return t
+    if easing == "ease_in":
+        return t * t * t
+    if easing == "ease_out":
+        return ease_out(t)
+    return smoothstep(t)
+
+
 def _blink(elapsed: float, interval: float = 3.2) -> float:
     """Return eye openness, with a short deterministic blink every interval."""
     local = elapsed % interval
@@ -58,13 +125,23 @@ def _blink(elapsed: float, interval: float = 3.2) -> float:
 
 def sample_action(name: str, progress: float, elapsed: float, actor_x: float, params: dict[str, Any]) -> Pose:
     """Return a stable pose for an action at a normalized progress value."""
+    try:
+        progress = float(progress)
+        elapsed = float(elapsed)
+        actor_x = float(actor_x)
+    except (TypeError, ValueError, OverflowError):
+        raise ValueError("Animation progress, time and actor position must be finite numbers.") from None
+    if not all(math.isfinite(value) for value in (progress, elapsed, actor_x)):
+        raise ValueError("Animation progress, time and actor position must be finite numbers.")
+
+    params = validate_action_params(name, params)
     u = clamp01(progress)
     t = max(0.0, elapsed)
 
     if name == "walk":
         distance = float(params.get("distance", 220.0))
         cycle_seconds = max(float(params.get("cycle_seconds", 0.72)), 0.25)
-        phase = math.tau * t / cycle_seconds
+        phase = math.tau * (t / cycle_seconds + float(params.get("gait_phase", 0.0)))
         stride = math.sin(phase)
         opposite = -stride
         knee_left = max(0.0, math.sin(phase + math.pi / 2.0)) * 0.72
@@ -72,7 +149,7 @@ def sample_action(name: str, progress: float, elapsed: float, actor_x: float, pa
         arm_swing = -stride * 0.46
         # Smooth starts/stops, but keep the gait cyclic inside the action.
         return Pose(
-            x=actor_x + distance * smoothstep(u),
+            x=actor_x + distance * _travel_progress(u, params.get("travel_easing", "ease_in_out")),
             lift=1.5 + abs(math.sin(phase * 2.0)) * 2.0,
             body_bob=math.sin(phase * 2.0) * 1.2,
             torso_lean=0.10,
@@ -91,13 +168,13 @@ def sample_action(name: str, progress: float, elapsed: float, actor_x: float, pa
     if name == "run":
         distance = float(params.get("distance", 280.0))
         cycle_seconds = max(float(params.get("cycle_seconds", 0.42)), 0.18)
-        phase = math.tau * t / cycle_seconds
+        phase = math.tau * (t / cycle_seconds + float(params.get("gait_phase", 0.0)))
         stride = math.sin(phase)
         knee_left = max(0.0, math.sin(phase + math.pi / 2.0)) * 1.08
         knee_right = max(0.0, math.sin(phase - math.pi / 2.0)) * 1.08
         arm_swing = -stride * 0.78
         return Pose(
-            x=actor_x + distance * smoothstep(u),
+            x=actor_x + distance * _travel_progress(u, params.get("travel_easing", "ease_in_out")),
             lift=3.0 + abs(math.sin(phase * 2.0)) * 5.0,
             body_bob=math.sin(phase * 2.0) * 1.8,
             torso_lean=0.22,

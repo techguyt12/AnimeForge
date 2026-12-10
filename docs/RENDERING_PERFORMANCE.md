@@ -14,6 +14,8 @@ v0.7's `thumbForFrame` path still redrew every stroke on a scratch surface whene
 
 Reordering preserves the frame objects and therefore preserves their cached thumbnails. Deleted frame thumbnail entries are removed.
 
+The timeline supports moving a multi-selection as a block. The operation retains frame objects and their cached thumbnails; deleting a selection explicitly invalidates each removed frame thumbnail and layer bitmap. Batch edits still pass through one project snapshot, so a multi-frame operation is a single undo step.
+
 ## Memory policy
 
 - Maximum layer-cache budget: 24 MiB, estimated as width × height × 4 bytes per cached full-size layer.
