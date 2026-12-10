@@ -496,7 +496,7 @@ svg.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;strok
   $("modalConfirm").onclick=()=>{$("confirmModal").classList.remove("open");modalResolve?.(true);};
   const inspectorTabs=[...document.querySelectorAll(".inspector-tab")];
   function setInspectorTab(tab){
-    if(!inspectorTabs.some(btn=>btn.dataset.tab===tab))return;
+    if(inspectorTabs.length&&!inspectorTabs.some(btn=>btn.dataset.tab===tab))return;
     activeInspectorTab=tab;
     inspectorTabs.forEach(btn=>{
       const on=btn.dataset.tab===tab;
